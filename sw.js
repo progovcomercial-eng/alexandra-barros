@@ -1,7 +1,7 @@
-const CACHE_NAME = 'aleclube-v1';
+const CACHE_NAME = 'aleclube-v2';
 const ASSETS_TO_CACHE = [
   './', './index.html', './manifest.json', './favicon.ico',
-  './icon-96.png', './icon-144.png', './icon-192.png', './icon-512.png',
+  './logo.png',
   'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
 ];
