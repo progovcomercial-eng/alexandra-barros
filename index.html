@@ -3569,6 +3569,188 @@ if ('serviceWorker' in navigator && !window.__swRegisteredP6) {
 }
 
 console.log('[Patch 6] Segurança + Códigos VIP + Indique + Pontos XP + WhatsApp + relabel Pagar Online aplicados.');
+    /* =========================================================
+   PATCH 7 — LAYOUT PC, LINK E CARRINHO DE COMPRAS
+   ========================================================= */
+(function() {
+  // 1. CORRIGIR IMAGENS GIGANTES NO PC
+  const styleP7 = document.createElement('style');
+  styleP7.innerHTML = `
+    @media (min-width: 768px) {
+      .boutique-grid-nova { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 20px !important; }
+      .product-img-box-nova { height: 200px !important; }
+      .product-card-nova h4 { font-size: 14px !important; margin-top: 10px !important; height: auto !important; }
+      .tela.ativa { max-width: 1200px; margin: 0 auto; width: 100%; }
+      .app-content { padding: 40px 50px !important; }
+    }
+  `;
+  document.head.appendChild(styleP7);
+
+  // 2. CORRIGIR LINK "CONHEÇA A PLATAFORMA"
+  setTimeout(() => {
+    const linkLanding = document.querySelector('a[href="landing.html"]');
+    if (linkLanding) {
+      linkLanding.href = '#';
+      linkLanding.onclick = (e) => {
+        e.preventDefault();
+        alert('🚀 A plataforma comercial está em desenvolvimento. Em breve você poderá acessá-la por aqui!');
+      };
+    }
+  }, 1500);
+
+  // 3. CARRINHO DE COMPRAS
+  // Adiciona o botão flutuante e o modal do carrinho no corpo da página
+  document.body.insertAdjacentHTML('beforeend', `
+    <button id="btn-flutuante-carrinho" onclick="abrirCarrinho()" style="display:none; position:fixed; bottom:170px; right:16px; width:60px; height:60px; background:#9D174D; color:#fff; border-radius:50%; border:none; font-size:24px; z-index:998; box-shadow:0 4px 15px rgba(157,23,77,0.5); cursor:pointer; align-items:center; justify-content:center; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span id="badge-carrinho" style="position:absolute; top:-5px; right:-5px; background:#c62828; color:#fff; border-radius:50%; font-size:14px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-weight:bold; border:2px solid #fff;">0</span>
+    </button>
+
+    <div id="modal-carrinho" class="modal-cadastro-fixo" style="z-index:10001; align-items:center;">
+      <div class="cartao-cadastro" style="background:#fff; max-width:500px; text-align:center;">
+        <h3 style="color:var(--cor-principal); margin-bottom:10px; font-size:24px;">Seu Carrinho 🛒</h3>
+        <p style="font-size:12px; color:#666; margin-bottom:20px;">Revise seus produtos antes de finalizar.</p>
+        
+        <div id="lista-carrinho" style="text-align:left; max-height:300px; overflow-y:auto; margin-bottom:20px; padding-right:5px;"></div>
+        
+        <div style="border-top:2px dashed #ddd; padding-top:15px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:16px; font-weight:bold; color:#333;">Total:</span>
+          <span id="total-carrinho" style="color:var(--cor-dourada); font-size:28px; font-weight:800;">R$ 0,00</span>
+        </div>
+        
+        <button onclick="finalizarCompraCarrinho()" class="btn-enviar-cadastro" style="background:#25D366; margin-top:0;"><i class="fa-brands fa-whatsapp"></i> Enviar Pedido pelo WhatsApp</button>
+        <button class="btn-undo" onclick="document.getElementById('modal-carrinho').style.display='none'">Continuar Comprando</button>
+      </div>
+    </div>
+  `);
+
+  // Função para adicionar item
+  window.adicionarAoCarrinho = function(p) {
+    let cart = JSON.parse(localStorage.getItem('carrinho_ale') || '[]');
+    let existing = cart.find(x => x.id === p.id);
+    
+    if (existing) {
+      existing.qtd += 1;
+    } else {
+      cart.push({ id: p.id, nome: p.nome, preco: p.preco, precoClube: p.precoClube, qtd: 1, imagem: p.imagem });
+    }
+    
+    localStorage.setItem('carrinho_ale', JSON.stringify(cart));
+    atualizarBadgeCarrinho();
+    
+    if (typeof toast === 'function') toast('✅ Adicionado ao carrinho!', 'ok');
+    else alert('✅ Produto adicionado ao carrinho!');
+  };
+
+  // Sobrescreve o botão "Comprar" para adicionar ao carrinho em vez de abrir o checkout direto
+  window.abrirCheckout = function(id, isClube) {
+    let list = isClube ? appState.produtosClube : appState.boutiqueProdutos;
+    let p = list.find(x => x.id === id);
+    if (!p) return;
+    window.adicionarAoCarrinho(p);
+  };
+
+  // Atualiza o número no botão flutuante
+  window.atualizarBadgeCarrinho = function() {
+    let cart = JSON.parse(localStorage.getItem('carrinho_ale') || '[]');
+    let totalQtd = cart.reduce((acc, item) => acc + item.qtd, 0);
+    let badge = document.getElementById('badge-carrinho');
+    let btn = document.getElementById('btn-flutuante-carrinho');
+    
+    if (badge) badge.innerText = totalQtd;
+    
+    if (totalQtd > 0) {
+      btn.style.display = 'flex';
+    } else {
+      btn.style.display = 'none';
+      document.getElementById('modal-carrinho').style.display = 'none';
+    }
+  };
+
+  // Abrir modal do carrinho
+  window.abrirCarrinho = function() {
+    document.getElementById('modal-carrinho').style.display = 'flex';
+    renderizarCarrinho();
+  };
+
+  // Renderizar itens do carrinho
+  function renderizarCarrinho() {
+    let cart = JSON.parse(localStorage.getItem('carrinho_ale') || '[]');
+    let div = document.getElementById('lista-carrinho');
+    let total = 0;
+    
+    if (cart.length === 0) {
+      div.innerHTML = '<p style="text-align:center;color:#777;padding:20px;">Seu carrinho está vazio.</p>';
+      document.getElementById('total-carrinho').innerText = 'R$ 0,00';
+      return;
+    }
+
+    let isMembro = typeof ehMembroClube === 'function' ? ehMembroClube() : false;
+
+    div.innerHTML = cart.map((item, index) => {
+      let preco = (isMembro && item.precoClube) ? item.precoClube : item.preco;
+      let precoNum = parseFloat(String(preco).replace(',', '.')) || 0;
+      total += precoNum * item.qtd;
+
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:12px 0;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${item.imagem ? `<img src="${item.imagem}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">` : `<div style="width:40px; height:40px; border-radius:6px; background:#f0f0f0; display:flex; align-items:center; justify-content:center; font-size:20px;">📦</div>`}
+            <div>
+              <div style="font-size:13px; font-weight:bold; color:#333;">${esc(item.nome)}</div>
+              <div style="font-size:12px; color:#666;">Qtd: ${item.qtd} | R$ ${preco}</div>
+            </div>
+          </div>
+          <button onclick="removerDoCarrinho(${index})" style="background:#ffebee;color:#c62828;border:none;padding:8px;border-radius:6px;cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('total-carrinho').innerText = 'R$ ' + total.toFixed(2).replace('.', ',');
+  }
+
+  // Remover item do carrinho
+  window.removerDoCarrinho = function(index) {
+    let cart = JSON.parse(localStorage.getItem('carrinho_ale') || '[]');
+    cart.splice(index, 1);
+    localStorage.setItem('carrinho_ale', JSON.stringify(cart));
+    renderizarCarrinho();
+    atualizarBadgeCarrinho();
+  };
+
+  // Finalizar Compra
+  window.finalizarCompraCarrinho = function() {
+    let cart = JSON.parse(localStorage.getItem('carrinho_ale') || '[]');
+    if (cart.length === 0) { alert('Carrinho vazio!'); return; }
+
+    let isMembro = typeof ehMembroClube === 'function' ? ehMembroClube() : false;
+    let msg = 'Olá! Gostaria de fazer o seguinte pedido pelo App:\n\n';
+    let total = 0;
+    
+    cart.forEach(item => {
+      let preco = (isMembro && item.precoClube) ? item.precoClube : item.preco;
+      let precoNum = parseFloat(String(preco).replace(',', '.')) || 0;
+      total += precoNum * item.qtd;
+      msg += `- ${item.qtd}x ${item.nome} (R$ ${preco})\n`;
+    });
+    
+    msg += `\n*Total do Pedido: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
+    if (isMembro) msg += `_(Sou membro do Clube!)_\n\n`;
+    msg += `Como posso pagar e receber?`;
+    
+    let num = String(appState.whatsapp || '').replace(/\D/g,'');
+    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
+    
+    // Limpar carrinho
+    localStorage.removeItem('carrinho_ale');
+    atualizarBadgeCarrinho();
+    document.getElementById('modal-carrinho').style.display = 'none';
+  };
+
+  // Inicializa o contador ao carregar
+  setTimeout(atualizarBadgeCarrinho, 1000);
+
+})();
 </script>
 </body>
 </html>
