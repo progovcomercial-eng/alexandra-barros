@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aleclube-v4';
+const CACHE_NAME = 'aleclube-v5';
 const ASSETS_TO_CACHE = [
   './', './index.html', './manifest.json', './favicon.ico',
   './logo.png',
