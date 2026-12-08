@@ -1,0 +1,13 @@
+{
+  "name": "Alexandra Barros - Estética 40+",
+  "short_name": "Alexandra",
+  "start_url": "/?c=alexandra-barros",
+  "display": "standalone",
+  "background_color": "#FFF2F6",
+  "theme_color": "#9D174D",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
