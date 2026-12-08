@@ -3210,6 +3210,366 @@ window.renderizarEstoqueAdmin = function() {
     });
     container.innerHTML = html;
 };
+    /* =========================================================
+   PATCH 6 — SEGURANÇA, UX E INTEGRAÇÕES
+   Corrige: VIP hardcoded, preço exposto, erro acumulativo,
+   WhatsApp hardcoded, label "Pagar Online" falso.
+   Adiciona: Gerenciador de Códigos VIP, Indique real,
+   Pontos XP reais, Toast helper.
+   ========================================================= */
+
+// ═══════════════════════════════════════════════════════════
+// 0. HELPERS GLOBAIS (não quebram nada existente)
+// ═══════════════════════════════════════════════════════════
+window.abrirWhats = function(msg) {
+  const num = String(appState.whatsapp || '').replace(/\D/g, '');
+  if (!num) { alert('WhatsApp não configurado. Fale com a administração.'); return; }
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg || ''), '_blank');
+};
+
+function _getRefIndicacao() {
+  try { return sessionStorage.getItem('refIndicacao') || ''; } catch(e) { return ''; }
+}
+
+// Captura ?ref= uma vez só (no carregamento)
+(function _capturarRefP6() {
+  try {
+    const ref = new URLSearchParams(location.search).get('ref');
+    if (ref) sessionStorage.setItem('refIndicacao', ref);
+  } catch(e) {}
+})();
+
+// ═══════════════════════════════════════════════════════════
+// 1. CÓDIGO VIP — validação NO FIRESTORE (não no JS)
+//    (Mantém os códigos legados funcionando como fallback)
+// ═══════════════════════════════════════════════════════════
+window.verificarCodigoClube = async function() {
+  const input = document.getElementById('input-codigo-clube');
+  const cod = (input.value || '').trim().toUpperCase();
+  if (!cod) { mostrarToast('Digite um código.'); return; }
+
+  const btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+
+  try {
+    // Tenta validar no Firestore primeiro
+    let snap = { empty: true, docs: [] };
+    try {
+      snap = await db.collection('clinicas').doc(CLINICA_ID)
+        .collection('codigos_clube')
+        .where('codigo', '==', cod)
+        .where('ativo', '==', true)
+        .limit(1).get();
+    } catch(e) {
+      console.warn('[VIP] Firestore indisponível, usando fallback:', e.message);
+    }
+
+    // Fallback: códigos legados (permitem migração suave)
+    const LEGADO = ['VIP-A3F9', 'ALE-CLUBE', 'VIP2024'];
+    const validoFirestore = !snap.empty;
+    const validoLegado = LEGADO.includes(cod);
+
+    if (!validoFirestore && !validoLegado) {
+      alert('❌ Código inválido ou expirado.');
+      return;
+    }
+
+    // Grava nos DOIS localStorage (compatibilidade com todo o código existente)
+    localStorage.setItem('clienteClube', 'true');    // usado por ehMembroClube()
+    localStorage.setItem('clube_membro', 'true');    // usado por renderizarClubeEVitrine()
+    localStorage.setItem('codigoClube', cod);
+
+    mostrarToast('✅ Bem-vinda ao Clube!');
+    document.getElementById('modal-codigo-clube').style.display = 'none';
+    input.value = '';
+
+    // Atualiza tudo que precisa saber do novo status
+    if (typeof atualizarStatusClube === 'function') atualizarStatusClube();
+    if (typeof renderizarHome === 'function') renderizarHome();
+    if (typeof renderizarClubeEVitrine === 'function') renderizarClubeEVitrine();
+
+    // Registra uso (auditoria) — opcional, não bloqueia
+    if (validoFirestore) {
+      try {
+        await snap.docs[0].ref.update({
+          usadoPor: localStorage.getItem('clienteTelefone') || 'anonimo',
+          usadoEm: new Date().toISOString()
+        });
+      } catch(e) { /* regra pode bloquear, ignora */ }
+    }
+  } catch(e) {
+    console.error('[VIP]', e);
+    alert('Erro de conexão. Tente novamente.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Verificar Código'; }
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// 2. GERENCIADOR DE CÓDIGOS VIP (nova opção no admin)
+// ═══════════════════════════════════════════════════════════
+window.abrirGerenciadorCodigosVIP = async function() {
+  if (!adminAutenticado) { mostrarToast('Faça login como admin primeiro.'); return; }
+
+  document.getElementById('editor-titulo').textContent = '🔑 Códigos VIP';
+  const editor = document.getElementById('editor-content');
+  editor.innerHTML = '<p style="text-align:center;padding:30px;color:#777;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando...</p>';
+  document.getElementById('modal-editor').style.display = 'flex';
+  document.getElementById('btn-salvar-editor').style.display = 'none';
+  document.getElementById('btn-voltar-editor').textContent = '↩ Fechar';
+  document.getElementById('btn-voltar-editor').onclick = fecharEditor;
+
+  try {
+    const snap = await db.collection('clinicas').doc(CLINICA_ID)
+      .collection('codigos_clube').orderBy('criadoEm', 'desc').get();
+
+    let html = '<button onclick="window.gerarNovoCodigoVIP()" style="width:100%;padding:14px;background:#10A37F;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:16px;font-size:14px;"><i class="fa-solid fa-plus"></i> Gerar novo código</button>';
+
+    if (snap.empty) {
+      html += '<div style="text-align:center;padding:20px;"><p style="color:#999;margin-bottom:12px;">Nenhum código criado ainda.</p><p style="font-size:12px;color:#777;">Os 3 códigos legados (VIP-A3F9, ALE-CLUBE, VIP2024) continuam funcionando até você desativá-los.</p></div>';
+    } else {
+      snap.forEach(doc => {
+        const d = doc.data();
+        html += `
+          <div style="background:#FFF2F6;border:1px solid rgba(157,23,77,0.2);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:monospace;font-size:15px;font-weight:800;color:#9D174D;word-break:break-all;">${esc(d.codigo)}</div>
+              <div style="font-size:11px;color:#666;margin-top:2px;">${d.nota ? esc(d.nota) : '—'} · ${d.ativo ? '<span style="color:#10A37F;">● ativo</span>' : '<span style="color:#c62828;">● usado</span>'}</div>
+            </div>
+            <button onclick="window.toggleCodigoVIP('${doc.id}', ${!d.ativo})" style="background:${d.ativo ? '#c62828' : '#10A37F'};color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">${d.ativo ? 'Desativar' : 'Reativar'}</button>
+          </div>`;
+      });
+    }
+    editor.innerHTML = html;
+  } catch(e) {
+    editor.innerHTML = '<p style="color:#c62828;text-align:center;padding:20px;">Erro: ' + esc(e.message) + '</p>';
+  }
+};
+
+window.gerarNovoCodigoVIP = async function() {
+  const nota = prompt('Nota (ex: nome da cliente):', '');
+  if (nota === null) return;
+  const cod = 'ALE-' + Math.random().toString(36).substring(2, 6).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+  try {
+    await db.collection('clinicas').doc(CLINICA_ID).collection('codigos_clube').add({
+      codigo: cod,
+      ativo: true,
+      nota: nota || '',
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    alert('✅ Código criado:\n\n' + cod + '\n\nEnvie para a cliente.');
+    window.abrirGerenciadorCodigosVIP();
+  } catch(e) {
+    alert('Erro ao criar código: ' + e.message + '\n\nVerifique as Firestore Rules (Bloco abaixo).');
+  }
+};
+
+window.toggleCodigoVIP = async function(docId, novoStatus) {
+  try {
+    await db.collection('clinicas').doc(CLINICA_ID).collection('codigos_clube').doc(docId).update({ ativo: novoStatus });
+    window.abrirGerenciadorCodigosVIP();
+  } catch(e) { alert('Erro: ' + e.message); }
+};
+
+// Adiciona o botão novo no painel admin (sem mexer no resto)
+const _oldAplicarRestricoesP6 = window.aplicarRestricoes;
+window.aplicarRestricoes = function() {
+  if (typeof _oldAplicarRestricoesP6 === 'function') _oldAplicarRestricoesP6();
+  if (!modoAdminAtivo) return;
+  const container = document.getElementById('master-categorias');
+  if (!container || document.getElementById('btn-codigos-vip-p6')) return;
+
+  // Encontra a categoria "Gestão VIP & Clube" (4ª details) e injeta o botão
+  const details = container.querySelectorAll('details.config-category');
+  for (const det of details) {
+    const summary = det.querySelector('summary');
+    if (summary && summary.textContent.includes('VIP')) {
+      const grid = det.querySelector('.config-grid');
+      if (grid) {
+        const btn = document.createElement('button');
+        btn.id = 'btn-codigos-vip-p6';
+        btn.className = 'master-card';
+        btn.onclick = () => window.abrirGerenciadorCodigosVIP();
+        btn.innerHTML = '<h4>🔑 Gerenciar Códigos VIP</h4><span class="plus">+</span>';
+        grid.appendChild(btn);
+      }
+      break;
+    }
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// 3. PREÇO VIP ESCONDIDO PARA NÃO-MEMBROS
+//    (filtro pós-render — preserva o design do card)
+// ═══════════════════════════════════════════════════════════
+const _oldRenderizarHomeP6 = window.renderizarHome;
+window.renderizarHome = function() {
+  if (typeof _oldRenderizarHomeP6 === 'function') _oldRenderizarHomeP6();
+  if (ehMembroClube()) return;  // membro vê normalmente
+
+  setTimeout(() => {
+    // Esconde preço clube na home + vitrine
+    document.querySelectorAll('#home-sections .product-card-nova').forEach(card => {
+      const el = card.querySelector('.price-clube');
+      if (el && !el.dataset.bloqueadoP6) {
+        el.dataset.bloqueadoP6 = '1';
+        el.innerHTML = '<small style="font-size:11px;color:#999;font-weight:700;display:block;margin-top:4px;"><i class="fa-solid fa-lock"></i> Preço exclusivo p/ membros</small>';
+        el.style.fontSize = '12px';
+        el.style.color = '#999';
+        el.style.textDecoration = 'none';
+      }
+    });
+    // Esconde preço clube na clínica
+    document.querySelectorAll('#lista-tratamentos-clinica .product-card-nova').forEach(card => {
+      card.querySelectorAll('p').forEach(p => {
+        if (p.textContent.includes('Clube:') && !p.dataset.bloqueadoP6) {
+          p.dataset.bloqueadoP6 = '1';
+          p.innerHTML = '<i class="fa-solid fa-lock"></i> Preço VIP exclusivo';
+          p.style.color = '#999';
+          p.style.fontSize = '10px';
+        }
+      });
+    });
+  }, 300);
+};
+
+// ═══════════════════════════════════════════════════════════
+// 4. RELABEL "PAGAR ONLINE" QUANDO NÃO TEM LINK DE PAGAMENTO
+// ═══════════════════════════════════════════════════════════
+const _oldAbrirProdutoP6 = window.abrirProduto;
+window.abrirProduto = function(idx, origem) {
+  if (typeof _oldAbrirProdutoP6 === 'function') _oldAbrirProdutoP6(idx, origem);
+  setTimeout(() => {
+    const btn = document.getElementById('btn-pagar-online');
+    if (!btn || btn.style.display === 'none') return;
+
+    const prods = (origem === 'clube' && appState.produtosClube.length) ? appState.produtosClube : appState.boutiqueProdutos;
+    const p = prods[idx];
+    if (!p) return;
+
+    if (!p.linkPagamento || p.linkPagamento.trim() === '') {
+      // Sem link real = relabel para não prometer pagamento online
+      btn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Pedir pelo WhatsApp';
+      btn.style.background = '#10A37F';
+      btn.onclick = () => {
+        const preco = (ehMembroClube() && p.precoClube) ? p.precoClube : p.preco;
+        abrirWhats('Olá! Quero comprar: ' + p.nome + ' (R$ ' + preco + ')');
+      };
+    }
+  }, 100);
+};
+
+// ═══════════════════════════════════════════════════════════
+// 5. INDIQUE E GANHE — rastreio REAL
+// ═══════════════════════════════════════════════════════════
+const _oldFinalizarCompraP6 = window.finalizarCompraDireta;
+window.finalizarCompraDireta = async function() {
+  const ref = _getRefIndicacao();
+  if (ref && _produtoCheckout) {
+    try {
+      await db.collection('indicacoes').add({
+        clinica: CLINICA_ID,
+        ref: ref,
+        produto: _produtoCheckout.nome,
+        telCliente: (document.getElementById('checkout-tel').value || '').trim(),
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+        descontoAplicado: false
+      });
+      mostrarToast('✅ Indicação registrada! 15% OFF na próxima.');
+    } catch(e) { console.warn('[Indique]', e); }
+  }
+  if (typeof _oldFinalizarCompraP6 === 'function') _oldFinalizarCompraP6();
+};
+
+// ═══════════════════════════════════════════════════════════
+// 6. PONTOS XP — leitura REAL do Firestore
+// ═══════════════════════════════════════════════════════════
+async function _carregarPontosXP() {
+  const tel = localStorage.getItem('clienteTelefone');
+  if (!tel) return null;
+  const telLimpo = String(tel).replace(/\D/g, '');
+  if (!telLimpo) return null;
+  try {
+    const doc = await db.collection('xp').doc(CLINICA_ID + '_' + telLimpo).get();
+    return doc.exists ? (doc.data().pontos || 0) : 0;
+  } catch(e) { return null; }
+}
+
+const _oldAbrirTelaP6 = window.abrirTela;
+window.abrirTela = async function(id, empilhar) {
+  _oldAbrirTelaP6(id, empilhar);
+  if (id !== 'pontos') return;
+
+  const pts = await _carregarPontosXP();
+  const box = document.querySelector('#tela-pontos .mural-box');
+  if (!box) return;
+
+  if (pts === null) {
+    box.innerHTML = '<h3>Seus Pontos</h3><p class="mural-texto" style="margin-top:12px;">Cadastre-se e faça sua primeira compra para começar a acumular XP! 🌸</p>';
+    return;
+  }
+
+  const nivel = pts >= 500 ? '🌸 Nível Clube' : pts >= 200 ? '💎 Nível Prata' : '🌱 Nível Semente';
+  const progress = Math.min(100, pts / 500 * 100);
+  box.innerHTML = `
+    <h3>Seus Pontos</h3>
+    <p style="font-size:48px;font-weight:800;color:var(--cor-principal);margin:20px 0 8px;">${pts} XP</p>
+    <p style="font-size:14px;color:#666;margin-bottom:20px;">${nivel}</p>
+    <div style="background:#f5f5f5;border-radius:999px;height:12px;overflow:hidden;margin-bottom:20px;">
+      <div style="background:linear-gradient(90deg,#D4AF37,#9D174D);height:100%;width:${progress}%;transition:width .5s;"></div>
+    </div>
+    <p class="mural-texto">A cada R$ 1,00 em procedimentos ou produtos, você acumula 1 ponto XP. Ao atingir <b>500 XP</b>, troque por um tratamento exclusivo do Clube. 🌸</p>
+  `;
+};
+
+// ═══════════════════════════════════════════════════════════
+// 7. window.onerror SEM ACUMULAR barras vermelhas
+// ═══════════════════════════════════════════════════════════
+window.onerror = function(msg, url, line) {
+  let el = document.getElementById('error-log');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'error-log';
+    el.style.cssText = 'position:fixed;bottom:60px;left:10px;right:10px;background:#c62828;color:#fff;padding:10px;font-size:12px;z-index:99999;text-align:center;border-radius:8px;';
+    document.body.appendChild(el);
+  }
+  el.textContent = '⚠️ ERRO: ' + msg + ' (linha ' + line + ')';
+  clearTimeout(window.__errT);
+  window.__errT = setTimeout(() => { if (el) el.remove(); }, 8000);
+};
+
+// ═══════════════════════════════════════════════════════════
+// 8. TOAST helper global (usado pelos patches acima)
+// ═══════════════════════════════════════════════════════════
+if (typeof window.toast !== 'function') {
+  window.toast = function(msg, tipo) {
+    tipo = tipo || 'info';
+    const cores = { info: '#9D174D', ok: '#10A37F', erro: '#c62828', aviso: '#F59E0B' };
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;bottom:180px;left:50%;transform:translateX(-50%);background:' + (cores[tipo] || cores.info) + ';color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:700;z-index:100000;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;max-width:90vw;text-align:center;';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => { el.style.opacity = '1'; });
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 300);
+    }, 3200);
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+// 9. SERVICE WORKER (registro robusto, não falha se não existir)
+// ═══════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator && !window.__swRegisteredP6) {
+  window.__swRegisteredP6 = true;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => {
+      console.info('[PWA] Service Worker não registrado (opcional):', e.message);
+    });
+  });
+}
+
+console.log('[Patch 6] Segurança + Códigos VIP + Indique + Pontos XP + WhatsApp + relabel Pagar Online aplicados.');
 </script>
 </body>
 </html>
