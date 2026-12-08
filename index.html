@@ -3586,17 +3586,7 @@ console.log('[Patch 6] Segurança + Códigos VIP + Indique + Pontos XP + WhatsAp
   `;
   document.head.appendChild(styleP7);
 
-  // 2. CORRIGIR LINK "CONHEÇA A PLATAFORMA"
-  setTimeout(() => {
-    const linkLanding = document.querySelector('a[href="landing.html"]');
-    if (linkLanding) {
-      linkLanding.href = '#';
-      linkLanding.onclick = (e) => {
-        e.preventDefault();
-        alert('🚀 A plataforma comercial está em desenvolvimento. Em breve você poderá acessá-la por aqui!');
-      };
-    }
-  }, 1500);
+ 
 
   // 3. CARRINHO DE COMPRAS
   // Adiciona o botão flutuante e o modal do carrinho no corpo da página
