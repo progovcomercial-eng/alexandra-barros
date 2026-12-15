@@ -1,13 +1,1 @@
-{
-  "name": "Alexandra Barros - Estética 40+",
-  "short_name": "Alexandra",
-  "start_url": ".?c=alexandra-barros",
-  "display": "standalone",
-  "background_color": "#FFF2F6",
-  "theme_color": "#9D174D",
-  "lang": "pt-BR",
-  "icons": [
-    { "src": "logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
-}
+{"background_color":"#FFF2F6","categories":["health","beauty","lifestyle"],"description":"Tratamentos, agenda, clube de vantagens e loja da Clínica Alexandra Barros.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"logo-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"logo-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"logo-maskable-512.png","type":"image/png"}],"lang":"pt-BR","name":"Clube da Ale - Alexandra Barros","orientation":"portrait","scope":".","short_name":"Clube da Ale","shortcuts":[{"icons":[{"sizes":"192x192","src":"logo-192.png","type":"image/png"}],"name":"Agenda","short_name":"Agenda","url":".?c=alexandra-barros&tela=agenda"},{"icons":[{"sizes":"192x192","src":"logo-192.png","type":"image/png"}],"name":"Clube","short_name":"Clube","url":".?c=alexandra-barros&tela=clube"},{"icons":[{"sizes":"192x192","src":"logo-192.png","type":"image/png"}],"name":"Tratamentos","short_name":"Tratamentos","url":".?c=alexandra-barros&tela=clinica"}],"start_url":".?c=alexandra-barros","theme_color":"#9D174D"}
