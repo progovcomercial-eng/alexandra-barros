@@ -1,1 +1,50 @@
-const CACHE_NAME="aleclube-v154";const ASSETS_TO_CACHE=["./","./index.html","./manifest.json","./logo.png","./logo-192.png","./logo-512.png","./logo-maskable-512.png","./logo-progov.png","./logo-progov-192.png","https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap","https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"];self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>Promise.allSettled(ASSETS_TO_CACHE.map(url=>fetch(url,{cache:"reload"}).then(resp=>cache.put(url,resp)).catch(err=>console.warn("[SW] Não cacheou:",url,err&&err.message))))).then(()=>self.skipWaiting()))});self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(k=>k!==CACHE_NAME?caches.delete(k):undefined))).then(()=>self.clients.claim()))});function ignorar(url){return url.hostname.includes("firebaseio.com")||url.hostname.includes("firestore.googleapis.com")||url.hostname.includes("identitytoolkit.googleapis.com")||url.hostname.includes("securetoken.googleapis.com")||url.hostname.includes("wa.me")}self.addEventListener("fetch",event=>{const{request:request}=event;if(request.method!=="GET")return;const url=new URL(request.url);if(ignorar(url))return;const ehNavegacao=request.mode==="navigate"||(request.headers.get("accept")||"").includes("text/html");if(ehNavegacao){const rede=fetch(request,{cache:"no-store"}).then(response=>{const clone=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,clone)).catch(()=>{});return response});const doCache=async()=>await caches.match(request)||await caches.match("./index.html")||await caches.match("./");event.respondWith(Promise.race([rede,new Promise(resolve=>setTimeout(resolve,2500)).then(async()=>await doCache()||rede)]).catch(()=>doCache()));return}event.respondWith(caches.match(request).then(cached=>{const rede=fetch(request,{cache:"no-store"}).then(response=>{if(response&&(response.status===200||response.type==="opaque")){const clone=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,clone)).catch(()=>{})}return response}).catch(()=>cached);return cached||rede}))});self.addEventListener("message",event=>{if(event.data&&event.data.tipo==="SKIP_WAITING"){self.skipWaiting()}});
+const CACHE_NAME = 'aleclube-v161';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './logo-192.png',
+  './logo-512.png',
+  './logo-maskable-512.png'
+];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map((url) => cache.add(url).catch(() => null))
+      );
+    })
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key.startsWith('aleclube-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});
