@@ -1,35 +1,71 @@
-const CACHE_NAME = 'aleclube-v1';
-const ASSETS_TO_CACHE = [
-  './', './index.html', './manifest.json', './favicon.ico',
-  './icon-96.png', './icon-144.png', './icon-192.png', './icon-512.png',
-  'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
-];
+/* ALE CLUBE — cache isolado e seguro para recursos estáticos. */
+const CACHE_NAME = 'aleclube-v2';
+const APP_SHELL = ['./', './index.html'];
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS_TO_CACHE).catch(err => console.warn('SW cache:', err))).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.map(k => { if (k !== CACHE_NAME) return caches.delete(k); }))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith('aleclube-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('wa.me') || url.hostname.includes('google.com/maps') || url.hostname.includes('gstatic.com/firebasejs')) return;
-  if (event.request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(fetch(event.request).then(response => {
-      const clone = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-      return response;
-    }).catch(() => caches.match(event.request)));
+  const request = event.request;
+
+  // O cache do aplicativo nunca deve interceptar envios ou outras operações.
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Só armazenamos recursos da própria origem. Firebase e serviços externos
+  // continuam sendo acessados diretamente pela rede.
+  if (url.origin !== self.location.origin) return;
+
+  // Não armazenar endpoints de API, autenticação ou dados dinâmicos.
+  if (/\/((api|__/auth|firestore|storage)\/)/i.test(url.pathname)) return;
+
+  if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)));
+          }
+          return response;
+        })
+        .catch(async () => {
+          return (await caches.match(request)) || (await caches.match('./index.html')) || Response.error();
+        })
+    );
     return;
   }
-  event.respondWith(caches.match(event.request).then(cached => {
-    if (cached) return cached;
-    return fetch(event.request).then(response => {
-      if (response.status === 200) {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-      }
-      return response;
-    });
-  }));
+
+  // Cache-first apenas para arquivos estáticos locais; só grava respostas válidas.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+
+      return fetch(request).then((response) => {
+        if (response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+      });
+    })
+  );
 });
