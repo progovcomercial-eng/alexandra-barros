@@ -1,1 +1,141 @@
-const CACHE_NAME="aleclube-v154";const ASSETS_TO_CACHE=["./","./index.html","./manifest.json","./logo.png","./logo-192.png","./logo-512.png","./logo-maskable-512.png","./logo-progov.png","./logo-progov-192.png","https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap","https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"];self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>Promise.allSettled(ASSETS_TO_CACHE.map(url=>fetch(url,{cache:"reload"}).then(resp=>cache.put(url,resp)).catch(err=>console.warn("[SW] Não cacheou:",url,err&&err.message))))).then(()=>self.skipWaiting()))});self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(k=>k!==CACHE_NAME?caches.delete(k):undefined))).then(()=>self.clients.claim()))});function ignorar(url){return url.hostname.includes("firebaseio.com")||url.hostname.includes("firestore.googleapis.com")||url.hostname.includes("identitytoolkit.googleapis.com")||url.hostname.includes("securetoken.googleapis.com")||url.hostname.includes("wa.me")}self.addEventListener("fetch",event=>{const{request:request}=event;if(request.method!=="GET")return;const url=new URL(request.url);if(ignorar(url))return;const ehNavegacao=request.mode==="navigate"||(request.headers.get("accept")||"").includes("text/html");if(ehNavegacao){const rede=fetch(request,{cache:"no-store"}).then(response=>{const clone=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,clone)).catch(()=>{});return response});const doCache=async()=>await caches.match(request)||await caches.match("./index.html")||await caches.match("./");event.respondWith(Promise.race([rede,new Promise(resolve=>setTimeout(resolve,2500)).then(async()=>await doCache()||rede)]).catch(()=>doCache()));return}event.respondWith(caches.match(request).then(cached=>{const rede=fetch(request,{cache:"no-store"}).then(response=>{if(response&&(response.status===200||response.type==="opaque")){const clone=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,clone)).catch(()=>{})}return response}).catch(()=>cached);return cached||rede}))});self.addEventListener("message",event=>{if(event.data&&event.data.tipo==="SKIP_WAITING"){self.skipWaiting()}});
+const CACHE_NAME = "aleclube-v155";
+const CACHE_PREFIX = "aleclube-";
+
+const ASSETS_TO_CACHE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./logo.png",
+  "./logo-192.png",
+  "./logo-512.png",
+  "./logo-maskable-512.png",
+  "./logo-progov.png",
+  "./logo-progov-192.png",
+  "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap",
+  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+];
+
+function isSameOrigin(url) {
+  return url.origin === self.location.origin;
+}
+
+function shouldBypass(url, request) {
+  if (!isSameOrigin(url)) return true;
+
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname.toLowerCase();
+
+  if (
+    host.includes("firebaseio.com") ||
+    host.includes("firestore.googleapis.com") ||
+    host.includes("identitytoolkit.googleapis.com") ||
+    host.includes("securetoken.googleapis.com") ||
+    host.includes("firebasestorage.googleapis.com") ||
+    host.includes("cloudfunctions.net") ||
+    host.includes("firebaseapp.com") ||
+    host.includes("wa.me") ||
+    host.includes("whatsapp.com")
+  ) return true;
+
+  if (
+    path.startsWith("/api/") ||
+    path.includes("/__/auth/") ||
+    path.includes("/firestore/") ||
+    path.includes("/.well-known/")
+  ) return true;
+
+  if (request.method !== "GET") return true;
+  if (request.headers.has("authorization")) return true;
+
+  return false;
+}
+
+async function putIfCacheable(cache, request, response) {
+  if (!response || !response.ok || response.type !== "basic") return;
+  if (request.method !== "GET") return;
+
+  try {
+    await cache.put(request, response.clone());
+  } catch (error) {
+    console.warn("[SW] Não foi possível atualizar o cache:", request.url, error);
+  }
+}
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    await Promise.allSettled(ASSETS_TO_CACHE.map(async asset => {
+      const url = new URL(asset, self.location.href);
+      if (!isSameOrigin(url)) return;
+
+      const request = new Request(url.href, { method: "GET", cache: "reload" });
+      const response = await fetch(request);
+
+      if (response.ok && response.type === "basic") {
+        await cache.put(request, response.clone());
+      }
+    }));
+
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+
+    await Promise.all(keys.map(key => {
+      if (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME) {
+        return caches.delete(key);
+      }
+      return Promise.resolve(false);
+    }));
+
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (shouldBypass(url, request)) return;
+
+  const isNavigation =
+    request.mode === "navigate" ||
+    (request.headers.get("accept") || "").includes("text/html");
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    if (isNavigation) {
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        await putIfCacheable(cache, request, response);
+        return response;
+      } catch (error) {
+        return (
+          await cache.match(request) ||
+          await cache.match("./index.html") ||
+          await cache.match("./") ||
+          Response.error()
+        );
+      }
+    }
+
+    const cached = await cache.match(request);
+    const network = fetch(request, { cache: "no-store" })
+      .then(response => putIfCacheable(cache, request, response).then(() => response))
+      .catch(() => cached);
+
+    return cached || await network;
+  })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.tipo === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
