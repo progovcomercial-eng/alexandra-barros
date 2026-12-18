@@ -1,5 +1,10 @@
 const CACHE_NAME = "aleclube-v155";
 const CACHE_PREFIX = "aleclube-";
+const STATIC_CDN_HOSTS = new Set([
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
+  "cdnjs.cloudflare.com"
+]);
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -15,12 +20,12 @@ const ASSETS_TO_CACHE = [
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 ];
 
-function isSameOrigin(url) {
-  return url.origin === self.location.origin;
+function isCacheAllowed(url) {
+  return url.origin === self.location.origin || STATIC_CDN_HOSTS.has(url.hostname.toLowerCase());
 }
 
 function shouldBypass(url, request) {
-  if (!isSameOrigin(url)) return true;
+  if (!isCacheAllowed(url)) return true;
 
   const host = url.hostname.toLowerCase();
   const path = url.pathname.toLowerCase();
@@ -51,8 +56,8 @@ function shouldBypass(url, request) {
 }
 
 async function putIfCacheable(cache, request, response) {
-  if (!response || !response.ok || response.type !== "basic") return;
-  if (request.method !== "GET") return;
+  if (!response || request.method !== "GET") return;
+  if (!(response.ok || response.type === "opaque")) return;
 
   try {
     await cache.put(request, response.clone());
@@ -67,12 +72,12 @@ self.addEventListener("install", event => {
 
     await Promise.allSettled(ASSETS_TO_CACHE.map(async asset => {
       const url = new URL(asset, self.location.href);
-      if (!isSameOrigin(url)) return;
+      if (!isCacheAllowed(url)) return;
 
       const request = new Request(url.href, { method: "GET", cache: "reload" });
       const response = await fetch(request);
 
-      if (response.ok && response.type === "basic") {
+      if (response.ok || response.type === "opaque") {
         await cache.put(request, response.clone());
       }
     }));
