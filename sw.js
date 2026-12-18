@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aleclube-v162';
+const CACHE_NAME = 'aleclube-v163';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
