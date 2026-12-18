@@ -1,0 +1,17 @@
+{
+  "name": "Alexandra Barros - App Oficial",
+  "short_name": "Alexandra",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF2F6",
+  "theme_color": "#9D174D",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
