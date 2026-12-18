@@ -1142,7 +1142,7 @@
 
     function gerarArrayHorarios(inicio, fim, intervalo) { let h = []; if (!inicio || !fim || !intervalo) return appState.horariosAgenda; let [hI, mI] = inicio.split(':').map(Number); let [hF, mF] = fim.split(':').map(Number); let a = hI * 60 + mI, lim = hF * 60 + mF; while (a < lim) { h.push(`${Math.floor(a / 60).toString().padStart(2, '0')}:${(a % 60).toString().padStart(2, '0')}`); a += Number(intervalo); } return h; }
     function calcHoraFim(inicio, dur = 60) { let [h, m] = inicio.split(':').map(Number); let t = h * 60 + m + dur; return `${Math.floor(t / 60).toString().padStart(2, '0')}:${(t % 60).toString().padStart(2, '0')}`; }
-    function atualizarInterfaceEstado() { renderizarHome(); aplicarRestricoes(); gerarCalendarioReal(); verificarClienteLogado(); }
+    function atualizarInterfaceEstado() { renderizarHome(); aplicarRestricoes(); if (document.getElementById('tela-agenda')?.classList.contains('ativa')) gerarCalendarioReal(); verificarClienteLogado(); }
 
     let estadoListenerIniciado = false;
     function carregarEstado() {
@@ -2445,15 +2445,34 @@
     let deferredPrompt;
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('btn-instalar-app').style.display = 'block'; });
 
+    function configurarImagensSobDemanda() {
+      const raiz = document.querySelector('.app-content') || document.body;
+      const preparar = (imagem) => {
+        if (!(imagem instanceof HTMLImageElement) || imagem.dataset.eager === 'true') return;
+        if (!imagem.hasAttribute('loading')) imagem.loading = 'lazy';
+        if (!imagem.hasAttribute('decoding')) imagem.decoding = 'async';
+      };
+      raiz.querySelectorAll('img').forEach(preparar);
+      if (window.MutationObserver) {
+        const observador = new MutationObserver((mutacoes) => {
+          mutacoes.forEach((mutacao) => mutacao.addedNodes.forEach((no) => {
+            if (no.nodeType !== 1) return;
+            if (no.matches?.('img')) preparar(no);
+            no.querySelectorAll?.('img').forEach(preparar);
+          }));
+        });
+        observador.observe(raiz, { childList: true, subtree: true });
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
+      configurarImagensSobDemanda();
       atualizarRelogioSidebar();
       setInterval(atualizarRelogioSidebar, 60000);
 
       await carregarConfigClinica();
 
       renderizarHome();
-      renderizarServicosClinica();
-      renderizarCursos();
       atualizarStatusClube();
       aplicarRestricoes();
       atualizarBoxNotificacoes();
@@ -2465,9 +2484,7 @@
         window._agendamentoParaConfirmar = idConfirmar;
       }
 
-      gerarCalendarioReal();
       carregarEstado();
-      renderizarClubeEVitrine();
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
