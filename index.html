@@ -35,57 +35,11 @@
 })();
 </script>
 </html>
-<script id="progov-r136-paineis-padronizados">
+<script id="progov-paineis-compactos-restaurados">
 (function(){
-"use strict";
-var css=".r136-chamada{width:100%!important;min-height:58px!important;height:58px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:12px!important;padding:10px 18px!important;margin:0!important;border:1.5px solid rgba(212,175,55,.65)!important;border-radius:16px!important;background:linear-gradient(135deg,#fff8fa,#fff3e0)!important;color:#9D174D!important;font-family:inherit!important;font-size:15px!important;font-weight:800!important;line-height:1.25!important;text-align:left!important;cursor:pointer!important;box-shadow:0 3px 12px rgba(86,0,33,.06)!important}.r136-chamada .r136-seta{margin-left:auto!important;font-size:20px!important;transition:transform .18s!important}.r136-bloco{box-sizing:border-box!important;width:100%!important;margin:0 0 10px!important;padding:0!important;overflow:hidden!important;border-radius:16px!important}.r136-bloco.r136-aberto{padding:0 0 12px!important}.r136-bloco:not(.r136-aberto)>:not(.r136-chamada){display:none!important}.r136-bloco>h2,.r136-bloco>h3,.r136-bloco>.pp-cabeca{display:none!important}.r136-bloco.r136-aberto>.r136-chamada{margin-bottom:12px!important}.r136-bloco>.r136-chamada{flex:none!important}.r136-bloco .r136-chamada:focus-visible{outline:3px solid #D4AF37!important;outline-offset:2px!important}@media(min-width:768px){.r136-chamada{min-height:58px!important;height:58px!important}}";
-function label(el){
- if(el.id==="r94-painel-dona") return "👑 Painel da dona";
- var h=el.querySelector(":scope > h2,:scope > h3,:scope > button,:scope .r124-fechavel > h3");
- 
- if(!h) return "";
- var s=(h.innerText||h.textContent||"").replace(/\\s+/g," ").trim();
- if(el.id==="r58-passos"||/primeiros passos/i.test(s))return "🚀 Primeiros passos";
- if(el.id==="r58-avisos"||/precisa de você/i.test(s))return "🔔 Precisa de você";
- if(el.id==="r58-semana"||/sua semana/i.test(s))return "📊 Sua semana";
- if(/seção central|central de configuração|configurações/i.test(s))return "⚙️ Central de configuração";
- if(/banner/i.test(s))return "🖼️ Banner";
- if(/integração/i.test(s))return "🔗 Integração";
- if(/gestão avançada/i.test(s))return "⚙️ Gestão avançada";
- return s;
-}
-function apply(){
- var root=document.getElementById("admin-logado");
- if(!root)return;
- var nodes=[];
- ["#r94-painel-dona",".central-intro",".primeiros-passos","#r58-passos","#r58-avisos","#r58-semana",".r124-fechavel",".r104-card"].forEach(function(sel){
-  root.querySelectorAll(sel).forEach(function(el){if(nodes.indexOf(el)<0)nodes.push(el)});
- });
-
- nodes.forEach(function(el){
-  if(el.dataset.r136Padronizado==="1")return;
-  var title=label(el); if(!title)return;
-  el.dataset.r136Padronizado="1";
-  el.classList.add("r136-bloco");
-  var btn=document.createElement("button");
-  btn.type="button";btn.className="r136-chamada";
-  btn.setAttribute("aria-expanded","false");
-  btn.innerHTML='<span>'+title.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</span><span class="r136-seta" aria-hidden="true">⌄</span>';
-  btn.addEventListener("click",function(){
-   var open=!el.classList.contains("r136-aberto");
-   el.classList.toggle("r136-aberto",open);
-   btn.setAttribute("aria-expanded",open?"true":"false");
-   btn.querySelector(".r136-seta").textContent=open?"⌃":"⌄";
-  });
-  el.insertBefore(btn,el.firstChild);
- });
- var st=document.getElementById("r136-css");
- if(!st){st=document.createElement("style");st.id="r136-css";st.textContent=css;document.head.appendChild(st)}
-}
-var pending=false;
-function schedule(){if(pending)return;pending=true;setTimeout(function(){pending=false;apply()},250)}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply);else apply();
-try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true})}catch(e){}
-window.ProgovPainelPadronizado={aplicar:apply};
+  "use strict";
+  var css = "#admin-logado .integracoes-card,#admin-logado .integracao-card,#admin-logado .banner-config,#admin-logado .config-banner{box-sizing:border-box;min-height:58px!important;height:auto!important;padding:10px 14px!important;margin:0 0 8px!important;border-radius:14px!important}#admin-logado .integracoes-card h3,#admin-logado .integracao-card h3,#admin-logado .banner-config h3,#admin-logado .config-banner h3{margin:0!important;font-size:14px!important;line-height:1.25!important}";
+  function aplicar(){if(!document.getElementById("progov-paineis-compactos-css")){var s=document.createElement("style");s.id="progov-paineis-compactos-css";s.textContent=css;document.head.appendChild(s)}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);else aplicar();
 })();
 </script>
