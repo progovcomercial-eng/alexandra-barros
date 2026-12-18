@@ -41,11 +41,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)));
-          }
-          return response;
+          if (!response.ok || response.type !== 'basic') return response;
+          const copy = response.clone();
+          return caches.open(CACHE_NAME)
+            .then((cache) => cache.put('./index.html', copy))
+            .then(() => response);
         })
         .catch(async () => {
           return (await caches.match(request)) || (await caches.match('./index.html')) || Response.error();
@@ -60,11 +60,11 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
 
       return fetch(request).then((response) => {
-        if (response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
-        }
-        return response;
+        if (!response.ok || response.type !== 'basic') return response;
+        const copy = response.clone();
+        return caches.open(CACHE_NAME)
+          .then((cache) => cache.put(request, copy))
+          .then(() => response);
       });
     })
   );
