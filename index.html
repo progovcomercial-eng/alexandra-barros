@@ -261,3 +261,59 @@
   window.ALEFixTarja = {atualizar:atualizar,fechar:esconderPorIntervalo};
 })();
 </script>
+
+
+<script>
+/* ALE CLUBE — evita remontar a vitrine quando o estado recebido não mudou */
+(function(){
+  "use strict";
+  var original = window.renderizarHome;
+  if (typeof original !== "function" || original._aleHomeEstavel) return;
+  var ultimaAssinatura = null;
+  var chaves = [
+    "colorPrimary","colorGold","colorHeader","colorText","colorMuted",
+    "colorCardBg","colorWhatsapp","colorInstagram","colorCanal","colorEmail",
+    "colorNav","colorChat","bgColor","bgImage","bgGradient","logoImage","logo",
+    "iaName","layoutOrder","layoutHidden","publicidades","boutiqueName","whatsapp",
+    "mensagem","depoimentos","clubeName","video","planos","precos","clubeImage",
+    "clubeColor","renovaseImage","renovaseColor","renovaseName","cursos",
+    "boutiqueProdutos","contato","servicos","quickApps","extensoes"
+  ];
+  function assinatura(){
+    var estado = window.appState || {};
+    var dados = {};
+    chaves.forEach(function(chave){ dados[chave] = estado[chave]; });
+    dados.admin = !!window.modoAdminAtivo;
+    dados.membro = typeof window.ehMembroClube === "function" ? !!window.ehMembroClube() : false;
+    dados.cliente = typeof window.lerLocalTenant === "function" ? [
+      window.lerLocalTenant("clienteNome") || "",
+      window.lerLocalTenant("clienteEmail") || "",
+      window.lerLocalTenant("clienteTelefone") || ""
+    ] : [];
+    var clinica = window.CLINICA_CONFIG || {};
+    dados.clinica = {
+      modulos: clinica.modulos || null,
+      status: clinica.status || "",
+      statusAssinatura: clinica.statusAssinatura || "",
+      nome: clinica.nome || "",
+      nomeApp: clinica.nomeApp || "",
+      corPrimaria: clinica.corPrimaria || "",
+      corDourada: clinica.corDourada || "",
+      corFundo: clinica.corFundo || "",
+      logoUrl: clinica.logoUrl || ""
+    };
+    return JSON.stringify(dados);
+  }
+  function renderizarHomeEstavel(){
+    var nova;
+    try { nova = assinatura(); }
+    catch(e) { return original.apply(this, arguments); }
+    if (nova === ultimaAssinatura) return;
+    var resultado = original.apply(this, arguments);
+    ultimaAssinatura = nova;
+    return resultado;
+  }
+  renderizarHomeEstavel._aleHomeEstavel = true;
+  window.renderizarHome = renderizarHomeEstavel;
+})();
+</script>
