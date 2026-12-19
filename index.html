@@ -101,3 +101,74 @@
   else aplicar();
 })();
 </script>
+
+
+<script>
+/* PROGOV_VIEW_LIFECYCLE_V1
+   Base segura para encerrar recursos pertencentes à tela anterior.
+   Não remove telas nem altera o conteúdo visual nesta etapa.
+*/
+(function(){
+  "use strict";
+  if(window.ProgovViewLifecycle) return;
+  var cleanups=Object.create(null);
+  var enters=Object.create(null);
+  var activeId="";
+  function listFor(store,id){return store[id]||(store[id]=[]);}
+  function runList(store,id){
+    var jobs=store[id]||[];
+    store[id]=[];
+    jobs.slice().forEach(function(fn){
+      try{fn();}catch(error){console.warn("[ViewLifecycle] Falha ao encerrar/iniciar "+id,error);}
+    });
+  }
+  function register(store,id,fn){
+    id=String(id||"").replace(/^tela-/,"");
+    if(!id||typeof fn!=="function") return function(){};
+    var bucket=listFor(store,id);
+    bucket.push(fn);
+    return function(){
+      var index=bucket.indexOf(fn);
+      if(index>=0) bucket.splice(index,1);
+    };
+  }
+  function currentFromDom(){
+    var el=document.querySelector(".tela.ativa");
+    return el&&el.id?el.id.replace(/^tela-/,""):"";
+  }
+  function changeTo(id){
+    id=String(id||"").replace(/^tela-/,"");
+    if(!id||id===activeId) return;
+    var previous=activeId;
+    if(previous) runList(cleanups,previous);
+    activeId=id;
+    runList(enters,id);
+    try{
+      document.dispatchEvent(new CustomEvent("progov:viewchange",{
+        detail:{from:previous||null,to:id}
+      }));
+    }catch(error){}
+  }
+  var api={
+    registerCleanup:function(id,fn){return register(cleanups,id,fn);},
+    onEnter:function(id,fn){return register(enters,id,fn);},
+    current:function(){return activeId||currentFromDom();},
+    refresh:function(){var id=currentFromDom();if(id) changeTo(id);return activeId;}
+  };
+  window.ProgovViewLifecycle=api;
+  activeId=currentFromDom();
+  var original=window.abrirTela;
+  if(typeof original==="function"&&!original._progovViewLifecycle){
+    var wrapped=function(id){
+      var target=String(id||"").replace(/^tela-/,"");
+      var result=original.apply(this,arguments);
+      var el=document.getElementById("tela-"+target);
+      if(el&&el.classList.contains("ativa")) changeTo(target);
+      return result;
+    };
+    wrapped._progovViewLifecycle=true;
+    wrapped._progovOriginal=original;
+    window.abrirTela=wrapped;
+  }
+})();
+</script>
