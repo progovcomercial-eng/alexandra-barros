@@ -37,3 +37,22 @@ Esses números são contagens estáticas de ocorrências, não significam que to
 Nenhum ciclo foi removido ou alterado nesta etapa porque a análise estática, sozinha, não comprova quais rotinas causam o redesenho visível.
 
 **Restrições respeitadas:** sem gravação no Firebase, sem deploy/publicação e sem alteração da branch `main`.
+
+
+## Investigação aprofundada — Etapa 4
+
+Nova leitura estática do `index.html` confirmou uma cadeia de renderizações redundantes:
+
+1. A Rodada 86 substitui `window.atualizarInterfaceEstado` e, quando a tela `#tela-clube` está ativa, chama `renderizarClubeEVitrine()` novamente. A mesma rotina também é chamada por vários fluxos de navegação, cadastro e atualização de produtos.
+2. A Rodada 44 envolve `atualizarInterfaceEstado` e chama novamente `renderizarClubeEVitrine()` e `renderizarServicosClinica()`. Isso cria uma segunda camada de renderização sobre a Rodada 86.
+3. Foram encontradas 97 referências a `renderizarClubeEVitrine` no arquivo. Esse número inclui definições, wrappers e chamadas; não significa 97 execuções, mas mostra que há muitos pontos acoplados à mesma renderização.
+4. As Rodadas 103 e 104 observam alterações de filhos em toda a árvore de `#app-container` (ou `document.body`) e também executam verificações periódicas. Seus blocos são parcialmente idempotentes (só inserem o painel se ele ainda não existir), portanto não há evidência suficiente para removê-los como causa principal.
+5. A Rodada 117 sincroniza a configuração de banners a cada 1,5 segundo. A rotina aparenta ser mais localizada, mas ainda precisa de teste para confirmar se altera nós visíveis repetidamente.
+
+### Decisão técnica
+
+A cadeia mais suspeita neste momento é a duplicação de renderização do Clube entre as Rodadas 86 e 44, somada aos wrappers posteriores. Não vou simplesmente aumentar os intervalos nem apagar observadores: isso já foi tentado anteriormente e pode esconder o sintoma sem corrigir a origem.
+
+**Nenhuma alteração funcional foi aplicada nesta investigação.** O próximo ajuste deve ser isolado e validado no navegador, comparando a tela antes/depois e conferindo navegação, Clube, Loja e Home. Não há ferramenta de navegador/automação disponível nesta sessão para executar essa validação real; por isso, não seria correto declarar o pisca-pisca corrigido.
+
+Restrições preservadas: somente esta branch; sem alterações na `main`, sem publicação e sem gravações no Firebase.
