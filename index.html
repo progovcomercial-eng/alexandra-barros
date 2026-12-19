@@ -280,15 +280,15 @@
     "boutiqueProdutos","contato","servicos","quickApps","extensoes"
   ];
   function assinatura(){
-    var estado = window.appState || {};
+    var estado = typeof appState !== "undefined" && appState ? appState : {};
     var dados = {};
     chaves.forEach(function(chave){ dados[chave] = estado[chave]; });
-    dados.admin = !!window.modoAdminAtivo;
-    dados.membro = typeof window.ehMembroClube === "function" ? !!window.ehMembroClube() : false;
-    dados.cliente = typeof window.lerLocalTenant === "function" ? [
-      window.lerLocalTenant("clienteNome") || "",
-      window.lerLocalTenant("clienteEmail") || "",
-      window.lerLocalTenant("clienteTelefone") || ""
+    dados.admin = typeof modoAdminAtivo !== "undefined" && !!modoAdminAtivo;
+    dados.membro = typeof ehMembroClube === "function" ? !!ehMembroClube() : false;
+    dados.cliente = typeof lerLocalTenant === "function" ? [
+      lerLocalTenant("clienteNome") || "",
+      lerLocalTenant("clienteEmail") || "",
+      lerLocalTenant("clienteTelefone") || ""
     ] : [];
     var clinica = window.CLINICA_CONFIG || {};
     dados.clinica = {
