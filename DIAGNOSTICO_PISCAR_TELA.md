@@ -56,3 +56,19 @@ A cadeia mais suspeita neste momento é a duplicação de renderização do Club
 **Nenhuma alteração funcional foi aplicada nesta investigação.** O próximo ajuste deve ser isolado e validado no navegador, comparando a tela antes/depois e conferindo navegação, Clube, Loja e Home. Não há ferramenta de navegador/automação disponível nesta sessão para executar essa validação real; por isso, não seria correto declarar o pisca-pisca corrigido.
 
 Restrições preservadas: somente esta branch; sem alterações na `main`, sem publicação e sem gravações no Firebase.
+
+
+## Ajuste isolado — Etapa 4
+
+Foi aplicada uma correção pontual em `index.html`, na Rodada 44: removida a chamada redundante a `renderizarClubeEVitrine()` dentro do wrapper de `atualizarInterfaceEstado`.
+
+Motivo: a Rodada 44 primeiro chamava a função anterior (que já passa pelo wrapper da Rodada 86 e atualiza o Clube quando a tela está ativa) e, em seguida, chamava a renderização do Clube novamente. Isso duplicava a renderização em cada atualização de interface. A atualização de serviços da Clínica e as demais rotinas da Rodada 44 foram preservadas.
+
+### Verificação após a alteração
+
+- Arquivo relido na branch `melhorias/ale-clube-completo`.
+- O trecho antigo foi encontrado ausente e o novo trecho foi confirmado presente.
+- A mudança ficou restrita a uma chamada redundante; não houve alteração em Firebase, `main` ou publicação.
+- **Validação visual ainda pendente:** não há navegador de teste disponível nesta sessão. Portanto, esta é uma correção estática confirmada no código, não uma confirmação de que o pisca-pisca desapareceu na tela. É necessário abrir a versão de teste e verificar Home, Clube, Loja e navegação antes de marcar a etapa como totalmente validada.
+
+Commit da correção: `21074965218704d796ef6506e4f6c6bf980b2a93`.
