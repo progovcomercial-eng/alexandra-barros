@@ -172,3 +172,92 @@
   }
 })();
 </script>
+
+
+<!-- PROGOV FIX 2026-12-19: tarja discreta, dispensável e sem animação de abertura -->
+<script>
+(function(){
+  "use strict";
+  if(window.__aleFixTarjaDez2026) return;
+  window.__aleFixTarjaDez2026 = true;
+  var KEY = "aleTarjaClubeOcultaAte";
+  var REABRIR_MS = 30000;
+  var timer = null;
+  function ocultada(){
+    try { return Number(sessionStorage.getItem(KEY)||0) > Date.now(); }
+    catch(e){ return false; }
+  }
+  function esconderPorIntervalo(){
+    try { sessionStorage.setItem(KEY, String(Date.now()+REABRIR_MS)); } catch(e){}
+    var el = document.getElementById("r71-tarja-clube");
+    if(el) el.classList.add("oculta");
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(function(){
+      try { sessionStorage.removeItem(KEY); } catch(e){}
+      atualizar();
+    }, REABRIR_MS);
+  }
+  function preparar(){
+    var el = document.getElementById("r71-tarja-clube");
+    if(!el) return;
+    el.style.position = "relative";
+    el.style.paddingRight = "34px";
+    var btn = el.querySelector("#r71-tarja-btn");
+    if(btn){
+      btn.style.fontSize = "11.5px";
+      btn.style.fontWeight = "700";
+      btn.style.lineHeight = "1.25";
+      btn.style.minHeight = "36px";
+      btn.style.padding = "6px 8px";
+      btn.style.textAlign = "center";
+    }
+    var fechar = el.querySelector(".ale-tarja-fechar");
+    if(!fechar){
+      fechar = document.createElement("button");
+      fechar.type = "button";
+      fechar.className = "ale-tarja-fechar";
+      fechar.setAttribute("aria-label","Fechar convite do Clube");
+      fechar.textContent = "×";
+      fechar.style.cssText = "position:absolute;right:5px;top:4px;width:27px;height:27px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;line-height:24px;font-weight:500;cursor:pointer;z-index:2";
+      fechar.addEventListener("click",function(ev){
+        ev.preventDefault(); ev.stopPropagation(); esconderPorIntervalo();
+      });
+      el.appendChild(fechar);
+    }
+    if(ocultada()) el.classList.add("oculta");
+  }
+  function atualizar(){
+    try {
+      var api = window.ProgovProdutoTarja71;
+      if(api && typeof api.atualizarTarja === "function") api.atualizarTarja();
+    } catch(e){}
+    preparar();
+  }
+  var css = document.createElement("style");
+  css.id = "ale-fix-tarja-dez2026";
+  css.textContent =
+    "/* Abertura estável: sem fade/transform que dá impressão de piscar */"+
+    ".tela.ativa,#tela-inicio,.app-container{animation:none!important;transition:none!important}"+
+    "#r71-tarja-clube{max-height:48px!important;min-height:0!important;transition:none!important}"+
+    "#r71-tarja-clube.oculta{display:none!important}"+
+    "#r71-tarja-clube .r71-tarja-btn{font-size:11.5px!important;min-height:36px!important;padding:6px 8px!important;line-height:1.25!important}";
+  (document.head||document.documentElement).appendChild(css);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",atualizar,{once:true});
+  else atualizar();
+  var obsTarget = document.getElementById("app-container") || document.body;
+  if(obsTarget && window.MutationObserver){
+    var pendente = false;
+    new MutationObserver(function(){
+      if(pendente) return;
+      pendente = true;
+      requestAnimationFrame(function(){pendente=false;preparar();});
+    }).observe(obsTarget,{childList:true,subtree:true});
+  }
+  if(ocultada()){
+    var restante = 0;
+    try { restante = Math.max(0,Number(sessionStorage.getItem(KEY)||0)-Date.now()); } catch(e){}
+    timer = setTimeout(function(){try{sessionStorage.removeItem(KEY)}catch(e){} atualizar();},restante);
+  }
+  window.ALEFixTarja = {atualizar:atualizar,fechar:esconderPorIntervalo};
+})();
+</script>
