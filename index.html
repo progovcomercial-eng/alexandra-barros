@@ -10,31 +10,31 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Alexandra Barros - App Oficial">
   <meta property="og:description" content="Tratamentos, agenda, clube de vantagens e loja da Clínica Alexandra Barros.">
-  <meta property="og:image" content="logo-192.webp?v=203.0">
+  <meta property="og:image" content="logo-192.webp?v=204.0">
   <meta name="twitter:card" content="summary">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Alexandra Barros">
   <meta name="mobile-web-app-capable" content="yes">
   
-  <link rel="icon" type="image/png" href="logo-192.webp?v=203.0" />
-  <link rel="shortcut icon" href="logo-192.webp?v=203.0" />
-  <link rel="apple-touch-icon" sizes="192x192" href="logo-192.webp?v=203.0" />
+  <link rel="icon" type="image/png" href="logo-192.webp?v=204.0" />
+  <link rel="shortcut icon" href="logo-192.webp?v=204.0" />
+  <link rel="apple-touch-icon" sizes="192x192" href="logo-192.webp?v=204.0" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="preload" as="style" href="app.css?v=203.0" onload="this.onload=null;this.rel='stylesheet';window.__css196=true"><noscript><link rel="stylesheet" href="app.css?v=203.0"></noscript>
-  <link rel="preload" as="script" href="app-1.js?v=203.0">
-  <link rel="preload" as="script" href="app-2.js?v=203.0">
-  <link rel="preload" as="script" href="app-3.js?v=203.0">
-  <link rel="preload" as="script" href="app-4.js?v=203.0">
-  <link rel="preload" as="script" href="app-5.js?v=203.0">
-  <link rel="preload" as="script" href="app-6.js?v=203.0">
-  <link rel="preload" as="script" href="app-7.js?v=203.0">
-  <link rel="preload" as="script" href="app-8.js?v=203.0">
-  <link rel="preload" as="script" href="app-9.js?v=203.0">
-  <link rel="preload" as="script" href="app-10.js?v=203.0">
-  <link rel="preload" as="script" href="app-11.js?v=203.0">
-  <link rel="preload" as="script" href="app-12.js?v=203.0">
-  <link rel="preload" as="script" href="app-13.js?v=203.0">
+  <link rel="preload" as="style" href="app.css?v=204.0" onload="this.onload=null;this.rel='stylesheet';window.__css196=true"><noscript><link rel="stylesheet" href="app.css?v=204.0"></noscript>
+  <link rel="preload" as="script" href="app-1.js?v=204.0">
+  <link rel="preload" as="script" href="app-2.js?v=204.0">
+  <link rel="preload" as="script" href="app-3.js?v=204.0">
+  <link rel="preload" as="script" href="app-4.js?v=204.0">
+  <link rel="preload" as="script" href="app-5.js?v=204.0">
+  <link rel="preload" as="script" href="app-6.js?v=204.0">
+  <link rel="preload" as="script" href="app-7.js?v=204.0">
+  <link rel="preload" as="script" href="app-8.js?v=204.0">
+  <link rel="preload" as="script" href="app-9.js?v=204.0">
+  <link rel="preload" as="script" href="app-10.js?v=204.0">
+  <link rel="preload" as="script" href="app-11.js?v=204.0">
+  <link rel="preload" as="script" href="app-12.js?v=204.0">
+  <link rel="preload" as="script" href="app-13.js?v=204.0">
   <script>!function(){var e="progovErrosApp",t="progovManutencaoEstado";function o(){try{return(new Date).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}catch(e){return(new Date).toISOString()}}function r(e){return String(null==e?"":e).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[email]").replace(/\d{8,}/g,"[numero]").replace(/\s+/g," ").trim().slice(0,180)}function n(){try{var e=document.querySelector(".tela.ativa, .tela.active");if(e&&e.id)return e.id.replace(/^tela-/,"")}catch(e){}return"inicio"}function a(e){try{var t=JSON.parse(localStorage.getItem(e)||"[]");return Array.isArray(t)?t:[]}catch(e){return[]}}function i(t,i){try{var c=a(e),d={quando:o(),tipo:String(t||"erro"),mensagem:r(i),tela:n()},s=c[c.length-1];s&&s.mensagem===d.mensagem&&s.tipo===d.tipo?s.repetiu=(s.repetiu||1)+1:c.push(d),localStorage.setItem(e,JSON.stringify(c.slice(-20)))}catch(e){}}function c(e){try{var n={};try{n=JSON.parse(localStorage.getItem(t)||"{}")||{}}catch(e){n={}}n.correcoes=Array.isArray(n.correcoes)?n.correcoes:[],n.correcoes.push({quando:o(),oQue:r(e)}),n.correcoes=n.correcoes.slice(-20),localStorage.setItem(t,JSON.stringify(n))}catch(e){}}function d(){try{return JSON.parse(localStorage.getItem(t)||"{}")||{}}catch(e){return{}}}function s(e){var t=String(e&&(e.code||e.message)||e||"").toLowerCase();return/unavailable|deadline|network|offline|fetch|timeout|failed to get|client is offline/.test(t)}async function u(){c("Cache limpo e app recarregado pela manutenção");try{if("caches"in window){var e=await caches.keys();await Promise.all(e.filter(function(e){return/^aleclube-/.test(e)}).map(function(e){return caches.delete(e)}))}}catch(e){}try{if("serviceWorker"in navigator){var t=await navigator.serviceWorker.getRegistrations();await Promise.all(t.filter(function(e){var t=e.active&&e.active.scriptURL||e.installing&&e.installing.scriptURL||e.waiting&&e.waiting.scriptURL||"";return/\/sw\.js($|\?)/.test(t)}).map(function(e){return e.unregister()}))}}catch(e){}try{sessionStorage.setItem("progovCacheLimpo","1")}catch(e){}location.reload()}function l(){var t=a(e).slice(-3).map(function(e){return"- "+e.quando+": "+e.mensagem}).join("\n");if(function(){try{return/[?&]admin=1/.test(location.search)||!0===window.adminAutenticado}catch(e){return!1}}()){var o="";try{window.ProgovSuporte&&(o=window.ProgovSuporte.codigoApp())}catch(e){}return"https://wa.me/5511997374039?text="+encodeURIComponent("Olá, suporte Progov! Meu app travou e abriu a tela de recuperação."+(o?"\nCódigo do app: "+o:"")+(t?"\nÚltimos erros registrados:\n"+t:""))}var r="";try{r=String(window.appState&&window.appState.whatsapp||"").replace(/\D/g,"")}catch(e){}return!r&&/alexandra-barros/.test(location.href)&&(r="5511997450293"),r?(r.length<=11&&(r="55"+r),"https://wa.me/"+r+"?text="+encodeURIComponent("Olá! O aplicativo travou aqui pra mim, pode me ajudar?")):""}function p(e){if(!document.getElementById("progov-recuperacao")){i("recuperacao",e||"Tela de recuperação exibida");var t=l(),o=document.createElement("div");o.id="progov-recuperacao",o.setAttribute("role","alertdialog"),o.style.cssText="position:fixed;inset:0;z-index:99999;background:#FFF2F6;display:flex;align-items:center;justify-content:center;padding:22px;font-family:Montserrat,system-ui,sans-serif",o.innerHTML='<div style="max-width:380px;width:100%;text-align:center;background:#fff;border-radius:22px;padding:28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.12)"><div style="font-size:44px;margin-bottom:10px">🔧</div><h2 style="font-size:20px;color:#9D174D;margin:0 0 8px">Ops, o app travou</h2><p style="font-size:14.5px;line-height:1.6;color:#555;margin:0 0 20px">Não se preocupe: seus dados estão guardados. Toque em <strong>Tentar de novo</strong> — na maioria das vezes resolve na hora.</p><button type="button" id="progov-rec-tentar" style="display:block;width:100%;padding:15px;border:none;border-radius:14px;background:#9D174D;color:#fff;font-size:16px;font-weight:900;cursor:pointer;margin-bottom:10px">↻ Tentar de novo</button><button type="button" id="progov-rec-cache" style="display:block;width:100%;padding:14px;border:1.5px solid #ddd;border-radius:14px;background:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px">🧹 Limpar cache e recarregar</button>'+(t?'<a href="'+t+'" target="_blank" rel="noopener" style="display:block;padding:14px;border-radius:14px;background:#25D366;color:#fff;font-size:15px;font-weight:900;text-decoration:none">💬 Relatar problema</a>':"")+"</div>",(document.body||document.documentElement).appendChild(o);var r=document.getElementById("progov-rec-tentar");r&&(r.onclick=function(){location.reload()});var n=document.getElementById("progov-rec-cache");n&&(n.onclick=function(){u()})}}var g=window.onerror;function m(e){var t="progov-aviso-conexao",o=document.getElementById(t);if(e)return o&&(o.textContent="✅ Internet voltou!",setTimeout(function(){o.remove()},2500)),void c("Internet voltou, app seguiu funcionando");i("rede","Aparelho ficou sem internet"),o||((o=document.createElement("div")).id=t,o.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99998;background:#7A3B00;color:#fff;text-align:center;padding:10px 14px;font:700 13.5px Montserrat,system-ui,sans-serif",(document.body||document.documentElement).appendChild(o)),o.textContent="📴 Sem internet agora. O que você já viu continua aqui; tente de novo quando voltar."}window.onerror=function(e,t,o,r,n){return i("js",n&&n.message||e||"Erro no app"),"function"==typeof g&&g.apply(this,arguments)},window.addEventListener("unhandledrejection",function(e){var t=e&&e.reason;i("promise",t&&(t.message||t.code)||String(t||"Erro inesperado"))}),window.addEventListener("offline",function(){m(!1)}),window.addEventListener("online",function(){m(!0)});try{"serviceWorker"in navigator&&navigator.serviceWorker.addEventListener("controllerchange",function(){try{var e=+(sessionStorage.getItem("progovSwReload")||0);if(Date.now()-e<15e3)return;sessionStorage.setItem("progovSwReload",String(Date.now()))}catch(e){}c("Nova versão do app ativada")})}catch(e){}function f(){setTimeout(function(){try{if(document.getElementById("progov-recuperacao"))return;if(window.__pecaFaltando185||document.getElementById("progov-peca-faltando"))return;var e=document.getElementById("home-skeleton"),t=document.body?document.body.innerText.trim():"";(e||t.length<20)&&p("A tela inicial não terminou de carregar")}catch(e){}},1e4)}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",f):f(),window.ProgovManutencao={registrarErro:i,registrarCorrecao:c,erros:function(){return a(e)},estado:d,salvarEstado:function(e){try{var o=d();return Object.keys(e||{}).forEach(function(t){o[t]=e[t]}),localStorage.setItem(t,JSON.stringify(o)),o}catch(e){return{}}},lerJsonSeguro:function(e,t){var o=null;try{o=localStorage.getItem(e)}catch(e){return t}if(null==o||""===o)return t;try{return JSON.parse(o)}catch(r){try{localStorage.setItem(e+"__corrompido_"+Date.now(),o),localStorage.removeItem(e)}catch(e){}return i("dado-local","Dado salvo no aparelho estava corrompido e foi isolado: "+e),c("Dado local corrompido isolado ("+e+"), app seguiu com o padrão"),t}},comRetry:function(e,t){var o=t||3;return function t(r){return Promise.resolve().then(e).catch(function(e){if(r>=o||!s(e))throw e;return i("rede","Falha de conexão, tentando de novo ("+r+"/"+o+")"),new Promise(function(e){setTimeout(e,600*Math.pow(2,r-1))}).then(function(){return t(r+1)})})}(1)},erroDeRede:s,limparCacheERecarregar:u,telaRecuperacao:p,agoraBR:o}}();</script>
   
   <title>Alexandra Barros - App Oficial</title>
@@ -49,9 +49,70 @@
        resolucao sem abrir conexao a toa (preconnect ja
        sao 3, o PSI avisava excesso). -->
   <link rel="dns-prefetch" href="https://firestore.googleapis.com">
-  <link rel="preload" as="image" href="logo-192.webp?v=203.0" fetchpriority="high">
-  <style id="r161-abertura">html{background:#fff2f6}body{background:#fff2f6;margin:0}.tela{animation:none!important}html.progov-boot161 body{visibility:hidden!important}html.progov-boot161::before{content:attr(data-boot161);position:fixed;inset:0;z-index:2147483000;background:#fff2f6 url(logo-192.webp?v=203.0) center calc(50% - 72px)/92px 92px no-repeat;color:#9d174d;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(50vh + 30px);box-sizing:border-box;font:700 27px Georgia,serif;letter-spacing:.4px;text-align:center;transition:none}html.progov-boot161.progov-boot-saindo161 body{visibility:visible!important}html.progov-boot161.progov-boot-saindo161::before{opacity:0;pointer-events:none}html.progov-boot161.progov-instalado192::before{content:'';background:#fff2f6;padding:0}body,html{overflow-x:clip}img,video{max-width:100%}.r68-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:768px){.r68-grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}#home-sections .product-img-box-nova,#home-sections .r68-card-img{aspect-ratio:1/1;overflow:hidden;position:relative}#home-sections .product-img-box-nova img,#home-sections .r68-card-img img{width:100%;height:100%;object-fit:contain;display:block}#home-sections .r68-banner-foto{width:100%;height:100%;object-fit:cover;display:block}#home-sections>.vitrine-banner-nova{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:20px}@media(max-width:767px){#home-sections>.vitrine-banner-nova{height:84px;min-height:84px;padding:18px 16px!important;margin-bottom:16px}#home-sections>.vitrine-banner-nova h2{font-size:19px!important;margin:0 0 2px}#home-sections>.vitrine-banner-nova p{font-size:11px!important;margin:0}html:not(.r195-sem-vitrine) #home-sections:not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:658px!important}html:not(.r195-sem-vitrine) #home-sections:has(>#r69-home-menu):not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:586px!important}#r68-home-vitrine{min-height:570px}}@media(min-width:768px){#home-sections>.vitrine-banner-nova{min-height:94px}html:not(.r195-sem-vitrine) #home-sections:not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:589px!important}html:not(.r195-sem-vitrine) #home-sections:has(>#r69-home-menu):not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:517px!important}#r68-home-vitrine{min-height:501px}}@media(max-width:767px){html body #home-sections .vitrine-banner-nova{height:84px!important;min-height:84px!important;max-height:84px!important;padding:18px 16px!important;margin-bottom:16px!important;overflow:hidden!important;box-sizing:border-box!important}html body #home-sections .vitrine-banner-nova h2{font-size:19px!important;line-height:1.2!important;margin:0 0 2px!important;letter-spacing:.5px!important}html body #home-sections .vitrine-banner-nova p{font-size:11px!important;margin:0!important;letter-spacing:1px!important}}html body #tela-clube #r129-item-ranking .r61-bloco,html body #tela-clube .r61-bloco.r68-ranking-fechado{background:0 0!important;border:none!important;box-shadow:none!important;padding:0!important;margin:0!important}html body #tela-clube .r68-ranking-chamada{min-height:54px!important;border-radius:999px!important;padding:9px 16px!important;margin:0!important;background:linear-gradient(135deg,#fffbeb,#fff1f7)!important}html body #tela-clube .r68-ranking-icone{width:36px!important;height:36px!important;font-size:18px!important;animation:none!important}html body #tela-clube .r68-ranking-texto strong{font-size:15.5px!important;color:#4c0519!important}html body #tela-clube .r68-ranking-texto span{font-size:12.5px!important}#home-sections>:nth-child(n+10){content-visibility:auto;contain-intrinsic-size:auto 520px}</style>
-<style id="r168-pc">#btn-modo-tela{display:none!important}@media(min-width:768px){.app-container{flex-direction:column!important;min-width:0!important}.r71-tarja{width:100%!important;flex:0 0 auto!important;box-sizing:border-box}.app-content{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;min-width:0}.tela.ativa{width:100%!important;max-width:none!important;box-sizing:border-box;min-width:0}.r103-passos{grid-template-columns:repeat(4,minmax(0,1fr))!important}.r103-passo{min-width:0;overflow-wrap:break-word}}@media(min-width:768px) and (max-width:1100px){.r103-passos{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style>
+  <link rel="preload" as="image" href="logo-192.webp?v=204.0" fetchpriority="high">
+  <style id="r161-abertura">html{background:#FFF2F6}body{background:#FFF2F6;margin:0}.tela{animation:none!important}
+html.progov-boot161 body{visibility:hidden!important}
+html.progov-boot161::before{content:attr(data-boot161);position:fixed;inset:0;z-index:2147483000;background:#FFF2F6 url(logo-192.webp?v=204.0) center calc(50% - 72px)/92px 92px no-repeat;color:#9D174D;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(50vh + 30px);box-sizing:border-box;font:700 27px Georgia,serif;letter-spacing:.4px;text-align:center;transition:none}
+html.progov-boot161.progov-boot-saindo161 body{visibility:visible!important}
+html.progov-boot161.progov-boot-saindo161::before{opacity:0;pointer-events:none}/* Rodada 192: app instalado ja mostrou logo+nome na tela nativa; a abertura do app NAO repete logo+nome (era a segunda entrada). So fundo igual ate a principal assentar. No navegador, logo+nome uma vez. */html.progov-boot161.progov-instalado192::before{content:'';background:#FFF2F6;padding:0}
+/* Rodada 196: guarda da primeira pintura. Se a abertura revelar antes do app.css/patches (rede lenta, teto de seguranca), a foto NAO nasce gigante nem a tela anda para esquerda/direita: grade e caixa da foto ja nascem no tamanho final desde a casca. */
+html,body{overflow-x:clip}
+img,video{max-width:100%}
+.r68-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:768px){.r68-grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+#home-sections .product-img-box-nova,#home-sections .r68-card-img{aspect-ratio:1/1;overflow:hidden;position:relative}
+#home-sections .product-img-box-nova img,#home-sections .r68-card-img img{width:100%;height:100%;object-fit:contain;display:block}
+#home-sections .r68-banner-foto{width:100%;height:100%;object-fit:cover;display:block}
+/* Rodada 196: reserva da vitrine ja na casca (antes so no patch final, depois da revelacao = CLS 0,331 nos destaques) */
+/* Rodada 197: banner da Boutique ja nasce no tamanho final
+   (antes o estilo de PC valia ate a classe de celular chegar:
+   banner bem grande na abertura, depois encolhia) e a reserva
+   conta margem16 + menu72 + vitrine570 = 658 (a de 570 era
+   curta e o conteudo abaixo pulava = CLS 0,331). */
+#home-sections>.vitrine-banner-nova{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:20px}
+@media(max-width:767px){#home-sections>.vitrine-banner-nova{height:84px;min-height:84px;padding:18px 16px!important;margin-bottom:16px}#home-sections>.vitrine-banner-nova h2{font-size:19px!important;margin:0 0 2px}#home-sections>.vitrine-banner-nova p{font-size:11px!important;margin:0}
+html:not(.r195-sem-vitrine) #home-sections:not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:658px!important}
+html:not(.r195-sem-vitrine) #home-sections:has(>#r69-home-menu):not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:586px!important}
+#r68-home-vitrine{min-height:570px}}
+@media(min-width:768px){#home-sections>.vitrine-banner-nova{min-height:94px}
+html:not(.r195-sem-vitrine) #home-sections:not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:589px!important}
+html:not(.r195-sem-vitrine) #home-sections:has(>#r69-home-menu):not(:has(>#r68-home-vitrine))>.vitrine-banner-nova{margin-bottom:517px!important}
+#r68-home-vitrine{min-height:501px}}
+/* Rodada 198: banner Ofertas da Boutique travado no tamanho
+   final desde a casca — o estilo de PC (padding 64px/fonte 44px
+   !important, html:not(.modo-celular)) vazava no celular antes
+   da classe modo-celular chegar: banner bem grande, depois
+   encolhia. Especificidade maior + !important vencem sempre. */
+@media(max-width:767px){html body #home-sections .vitrine-banner-nova{height:84px!important;min-height:84px!important;max-height:84px!important;padding:18px 16px!important;margin-bottom:16px!important;overflow:hidden!important;box-sizing:border-box!important}html body #home-sections .vitrine-banner-nova h2{font-size:19px!important;line-height:1.2!important;margin:0 0 2px!important;letter-spacing:.5px!important}html body #home-sections .vitrine-banner-nova p{font-size:11px!important;margin:0!important;letter-spacing:1px!important}}
+/* Rodada 198: Ranking do Clube em capsula firme, sem bloco roxo
+   grande e sem icone pulsando (print 17:32: roxo piscando). O
+   roxo premium so volta com o ranking ABERTO; fechado e a
+   chamadinha igual Area de membros/Beneficios VIP. */
+html body #tela-clube .r61-bloco.r68-ranking-fechado,html body #tela-clube #r129-item-ranking .r61-bloco{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html body #tela-clube .r68-ranking-chamada{min-height:54px!important;border-radius:999px!important;padding:9px 16px!important;margin:0!important;background:linear-gradient(135deg,#FFFBEB,#FFF1F7)!important}
+html body #tela-clube .r68-ranking-icone{width:36px!important;height:36px!important;font-size:18px!important;animation:none!important}
+html body #tela-clube .r68-ranking-texto strong{font-size:15.5px!important;color:#4C0519!important}
+html body #tela-clube .r68-ranking-texto span{font-size:12.5px!important}
+/* Rodada 197: secao abaixo da dobra nao pesa na abertura */
+#home-sections>*:nth-child(n+10){content-visibility:auto;contain-intrinsic-size:auto 520px}</style>
+<style id="r168-pc">/* Rodada 168: PC sem coluna apertada. A tarja do Clube e o
+   primeiro filho do contêiner; se o contêiner virar linha, ela
+   vira coluna e empurra o conteúdo para a direita (print do
+   Maikom). Contêiner em coluna no PC, tarja na largura útil,
+   caminho em 4 passos sem corte e sem botão Ver como. */
+#btn-modo-tela{display:none!important}
+@media(min-width:768px){
+.app-container{flex-direction:column!important;min-width:0!important}
+.r71-tarja{width:100%!important;flex:0 0 auto!important;box-sizing:border-box}
+.app-content{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box;min-width:0}
+.tela.ativa{width:100%!important;max-width:none!important;box-sizing:border-box;min-width:0}
+.r103-passos{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.r103-passo{min-width:0;overflow-wrap:break-word}
+}
+@media(min-width:768px) and (max-width:1100px){
+.r103-passos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
 <script>!function(){try{var t=new URLSearchParams(location.search).get("c")||"alexandra-barros",o="alexandra-barros"===t?"Alexandra Barros":t.replace(/-/g," ").replace(/\b\w/g,function(t){return t.toUpperCase()});try{var e=localStorage.getItem("progovBootNome161:"+t);e&&!/clube da ale/i.test(e)&&(o=e)}catch(l){}document.documentElement.dataset.boot161=o;try{(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||!0===window.navigator.standalone)&&document.documentElement.classList.add("progov-instalado192")}catch(w){}document.documentElement.classList.add("progov-boot161"),window.__boot161Inicio=Date.now();var a=!1;try{a="1"===localStorage.getItem("progovAbas169:"+t)||/[?&]admin=1/.test(location.search)||Object.keys(localStorage).some(function(t){return 0===t.indexOf("firebase:authUser:")})}catch(p){}window.__esperaAbas169=a,d=Date.now(),s=setInterval(function(){((!window.__loader184||window.__boot184Pronto)&&Date.now()-d>=(a?2600:1800)||Date.now()-d>12e3)&&(clearInterval(s),document.documentElement.classList.remove("progov-boot161","progov-boot-saindo161"))},200),window.__toggle176=function(t,o,e){try{t&&t.classList.contains(o)!==!!e&&t.classList.toggle(o,!!e)}catch(t){}};try{var n=Node.prototype.appendChild,r=Node.prototype.insertBefore;function c(t,o){return t===document.head&&o&&"STYLE"===o.tagName&&o.id&&o.parentNode===document.head}Node.prototype.appendChild=function(t){return c(this,t)?t:n.call(this,t)},Node.prototype.insertBefore=function(t,o){return c(this,t)?t:r.call(this,t,o)}}catch(u){}var i=window.setInterval;window.setInterval=function(t,o){try{if(o&&o>=300&&o<1800&&Date.now()-window.__boot161Inicio<2e4&&(!t||!t._progovRapido176)){var e="";try{e=String((new Error).stack||"")}catch(t){}-1===e.indexOf("gstatic")&&-1===e.indexOf("firebase")&&(o=1800)}}catch(t){}return i.apply(window,[t,o].concat([].slice.call(arguments,2)))}}catch(m){}var d,s}();</script>
   <!-- Rodada 173 (PageSpeed 23 na versao antiga no ar):
        fontes e icones carregam sem bloquear a pintura
@@ -67,7 +128,55 @@
        314 KiB e font-display block. Icone fora do recorte (dado
        novo da dona) carrega o CDN completo sob demanda (patch 169). -->
   
-  <style id="r173-perf">.fa-brands,.fa-regular,.fa-solid{display:inline-block;width:1.15em;height:1em;line-height:1;text-align:center;vertical-align:-.12em}.product-img-box-nova,.r68-card-img{aspect-ratio:1/1}.product-img-box-nova img,.r68-card-img img{width:100%;height:100%;object-fit:cover}#home-sections{padding-top:var(--r173-caminho,82px)}#home-sections:has(>#r103-caminho){--r173-caminho:0px}#home-sections:has(>#r124-categorias){padding-top:82px}#home-sections:has(>#r103-caminho){padding-top:70px}#home-sections:has(>#r124-categorias):has(>#r103-caminho){padding-top:0}html.r173-sem-reserva #home-sections{padding-top:0}html:not(.r173-sem-reserva) #home-sections:has(.r108-parceiros):not(:has(.depoimentos-scroll)) .r108-parceiros{margin-bottom:308px}html.r173-sem-reserva #home-sections{padding-top:0}@media(max-width:767px){.r68-home-vitrine{min-height:700px}}@media(min-width:768px){#home-sections{padding-top:0}}#r146-barra{left:12px!important;right:auto!important;width:auto!important;max-width:320px!important;min-height:46px!important;padding:5px 6px 5px 5px!important;gap:7px!important;border-radius:999px!important}#r146-barra .r146-btn,#r146-barra .r146-sub{display:none!important}@media(max-width:767px){.nav-bottom{min-height:64px}}</style>
+  <style id="r173-perf">/* Rodada 173: reserva de espaco contra CLS.
+   Icone com largura reservada antes da fonte de icones
+   chegar; imagem de produto com proporcao fixa; topo da
+   home reserva caminho+categorias (inseridos por patches)
+   e a reserva some sozinha quando cada um entra. */
+  .fa-solid,.fa-regular,.fa-brands{display:inline-block;width:1.15em;height:1em;line-height:1;text-align:center;vertical-align:-0.12em}
+  .product-img-box-nova,.r68-card-img{aspect-ratio:1/1}
+  .product-img-box-nova img,.r68-card-img img{width:100%;height:100%;object-fit:cover}
+  /* Rodada 193: alturas medidas no Chromium 390px — caminho
+     58px + margens 24px = 82px; categorias entram no meio da
+     home, entao reserva no topo (72px) so empurrava a tela. */
+  #home-sections{padding-top:var(--r173-caminho,82px)}
+  #home-sections:has(>#r103-caminho){--r173-caminho:0px}
+  /* Rodada 197: categorias entram no topo (70px) sem reserva
+     e empurravam caminho/banner/destaques (CLS 0,331).
+     Reserva categorias+caminho; cada um que entra devolve
+     o seu pedaco. */
+  @media(max-width:767px){
+    #home-sections{padding-top:152px}
+    #home-sections:has(>#r124-categorias){padding-top:82px}
+    #home-sections:has(>#r103-caminho){padding-top:70px}
+    #home-sections:has(>#r124-categorias):has(>#r103-caminho){padding-top:0}
+    html.r173-sem-reserva #home-sections{padding-top:0}
+  }
+  /* Parceiros/depoimentos entram no meio quando os dados
+     chegam: reserva o lugar ate entrarem (some em 15s se a
+     dona desligou a secao, para nao ficar buraco). */
+  /* Rodada 204: reserva de 402px virava espaco vazio no meio da home (print do Maikom); parceiros/depoimentos ficam abaixo da dobra e nao empurram o visivel. */
+  #home-sections .quick-apps-bar{margin-bottom:18px}
+  #home-sections .r108-parceiros{margin-bottom:18px}
+  html.r173-sem-reserva #home-sections{padding-top:0}
+  @media(max-width:767px){.r68-home-vitrine{min-height:700px}}
+  @media(min-width:768px){#home-sections{padding-top:0}}
+  /* Rodada 204: tarja do Clube (38px + margens = 54px)
+     entra depois e empurrava a home inteira (parte do
+     CLS 0,331 e da tela crescendo). Reserva o lugar ate
+     ela entrar; membro sem tarja nao guarda o espaco. */
+  @media(max-width:767px){
+    html:not(:has(.r71-tarja)) body:not(.r146-membro):not(.r174-membro) .app-container{padding-top:54px}
+    #home-sections{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  }
+  /* Rodada 184: embleminha do Clube ja nasce no tamanho
+     final (antes nascia barra grande e encolhia quando o
+     patch tardio chegava, empurrando a tela = CLS) e a
+     barra de baixo reserva a altura final. */
+  #r146-barra{left:12px!important;right:auto!important;width:auto!important;max-width:320px!important;min-height:46px!important;padding:5px 6px 5px 5px!important;gap:7px!important;border-radius:999px!important}
+  #r146-barra .r146-sub,#r146-barra .r146-btn{display:none!important}
+  @media(max-width:767px){.nav-bottom{min-height:64px}}
+  </style>
   <script>setTimeout(function(){window.__r173Pendente193=!0},15e3);</script>
 
   
@@ -647,8 +756,9 @@
 
 
 
-<script>window.__loader184=1;(function(){var lista=["app-1.js?v=203.0","app-2.js?v=203.0","app-3.js?v=203.0","app-4.js?v=203.0","app-5.js?v=203.0","app-6.js?v=203.0","app-7.js?v=203.0","app-8.js?v=203.0","app-9.js?v=203.0","app-10.js?v=203.0","app-11.js?v=203.0","app-12.js?v=203.0","app-13.js?v=203.0"];var listaDona=["app-d1.js?v=203.0","app-d2.js?v=203.0","app-d3.js?v=203.0","app-d4.js?v=203.0"];function precisa194(){try{if(/[?&]admin=1/.test(location.search)||window.__esperaAbas169)return true;var c=new URLSearchParams(location.search).get("c")||"alexandra-barros";if(localStorage.getItem("progovAbas169:"+c)==="1")return true;return Object.keys(localStorage).some(function(k){return k.indexOf("firebase:authUser:")===0;});}catch(e){return true;}}var precisa=precisa194();window.__dona194={precisa:precisa,carregado:false,total:listaDona.length};function respiro(cb){setTimeout(cb,0);}function fim(){try{if(window.__filaBoot184)__filaBoot184.concluir();}catch(e){}}function faltou(nome){window.__pecaFaltando185=nome;if(document.getElementById("progov-peca-faltando"))return;var local=location.protocol==="file:";var d=document.createElement("div");d.id="progov-peca-faltando";d.setAttribute("role","alertdialog");d.style.cssText="position:fixed;inset:0;z-index:99999;background:#FFF2F6;display:flex;align-items:center;justify-content:center;padding:22px;font-family:Montserrat,system-ui,sans-serif";d.innerHTML="<div style=\"max-width:420px;width:100%;text-align:center;background:#fff;border-radius:22px;padding:28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.12)\">"+"<div style=\"font-size:44px;margin-bottom:10px\">📦</div>"+(local?"<h2 style=\"font-size:20px;color:#9D174D;margin:0 0 8px\">Extraia o zip inteiro primeiro</h2>"+"<p style=\"font-size:14.5px;line-height:1.65;color:#555;margin:0 0 14px;text-align:left\">Você abriu só o <strong>index.html</strong> de dentro do zip, e ele precisa dos arquivos vizinhos (<strong>app-1.js</strong> em diante, <strong>app.css</strong> e a pasta <strong>img</strong>).<br><br><strong>1.</strong> Feche esta aba.<br><strong>2.</strong> Clique com o botão direito no zip e escolha <strong>Extrair tudo</strong>.<br><strong>3.</strong> Abra o <strong>index.html</strong> de dentro da pasta extraída.<br><br>Para publicar, arraste <strong>tudo</strong> da pasta extraída para o GitHub, incluindo a pasta <strong>img</strong>.</p>":"<h2 style=\"font-size:20px;color:#9D174D;margin:0 0 8px\">Faltou um pedaço do app</h2>"+"<p style=\"font-size:14.5px;line-height:1.65;color:#555;margin:0 0 14px\">Um arquivo do aplicativo ("+nome+") não carregou. Toque em <strong>Tentar de novo</strong>; se continuar, confira a internet e recarregue a página.</p>"+"<button type=\"button\" onclick=\"location.reload()\" style=\"display:block;width:100%;padding:15px;border:none;border-radius:14px;background:#9D174D;color:#fff;font-size:16px;font-weight:900;cursor:pointer\">↻ Tentar de novo</button>")+"</div>";(document.body||document.documentElement).appendChild(d);}function sequencia(nomes,aoFim){var restantes=nomes.length;if(!restantes){aoFim();return;}nomes.forEach(function(nome){var sc=document.createElement("script");sc.async=false;sc.src=nome;sc.onload=function(){if(--restantes===0)aoFim();};sc.onerror=function(){faltou(nome);};document.body.appendChild(sc);});}var donaEstado="pendente",donaFila=[];window.__carregarDona194=function(cb){if(donaEstado==="pronto"){if(cb)cb();return;}if(cb)donaFila.push(cb);if(donaEstado==="carregando")return;donaEstado="carregando";sequencia(listaDona,function(){donaEstado="pronto";window.__dona194.carregado=true;donaFila.splice(0).forEach(function(f){try{f();}catch(e){}});});};sequencia(lista,function(){fim();if(precisa){window.__carregarDona194();}});})();</script>
+<script>window.__loader184=1;(function(){var lista=["app-1.js?v=204.0","app-2.js?v=204.0","app-3.js?v=204.0","app-4.js?v=204.0","app-5.js?v=204.0","app-6.js?v=204.0","app-7.js?v=204.0","app-8.js?v=204.0","app-9.js?v=204.0","app-10.js?v=204.0","app-11.js?v=204.0","app-12.js?v=204.0","app-13.js?v=204.0"];var listaDona=["app-d1.js?v=204.0","app-d2.js?v=204.0","app-d3.js?v=204.0","app-d4.js?v=204.0"];function precisa194(){try{if(/[?&]admin=1/.test(location.search)||window.__esperaAbas169)return true;var c=new URLSearchParams(location.search).get("c")||"alexandra-barros";if(localStorage.getItem("progovAbas169:"+c)==="1")return true;return Object.keys(localStorage).some(function(k){return k.indexOf("firebase:authUser:")===0;});}catch(e){return true;}}var precisa=precisa194();window.__dona194={precisa:precisa,carregado:false,total:listaDona.length};function respiro(cb){setTimeout(cb,0);}function fim(){try{if(window.__filaBoot184)__filaBoot184.concluir();}catch(e){}}function faltou(nome){window.__pecaFaltando185=nome;if(document.getElementById("progov-peca-faltando"))return;var local=location.protocol==="file:";var d=document.createElement("div");d.id="progov-peca-faltando";d.setAttribute("role","alertdialog");d.style.cssText="position:fixed;inset:0;z-index:99999;background:#FFF2F6;display:flex;align-items:center;justify-content:center;padding:22px;font-family:Montserrat,system-ui,sans-serif";d.innerHTML="<div style=\"max-width:420px;width:100%;text-align:center;background:#fff;border-radius:22px;padding:28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.12)\">"+"<div style=\"font-size:44px;margin-bottom:10px\">📦</div>"+(local?"<h2 style=\"font-size:20px;color:#9D174D;margin:0 0 8px\">Extraia o zip inteiro primeiro</h2>"+"<p style=\"font-size:14.5px;line-height:1.65;color:#555;margin:0 0 14px;text-align:left\">Você abriu só o <strong>index.html</strong> de dentro do zip, e ele precisa dos arquivos vizinhos (<strong>app-1.js</strong> em diante, <strong>app.css</strong> e a pasta <strong>img</strong>).<br><br><strong>1.</strong> Feche esta aba.<br><strong>2.</strong> Clique com o botão direito no zip e escolha <strong>Extrair tudo</strong>.<br><strong>3.</strong> Abra o <strong>index.html</strong> de dentro da pasta extraída.<br><br>Para publicar, arraste <strong>tudo</strong> da pasta extraída para o GitHub, incluindo a pasta <strong>img</strong>.</p>":"<h2 style=\"font-size:20px;color:#9D174D;margin:0 0 8px\">Faltou um pedaço do app</h2>"+"<p style=\"font-size:14.5px;line-height:1.65;color:#555;margin:0 0 14px\">Um arquivo do aplicativo ("+nome+") não carregou. Toque em <strong>Tentar de novo</strong>; se continuar, confira a internet e recarregue a página.</p>"+"<button type=\"button\" onclick=\"location.reload()\" style=\"display:block;width:100%;padding:15px;border:none;border-radius:14px;background:#9D174D;color:#fff;font-size:16px;font-weight:900;cursor:pointer\">↻ Tentar de novo</button>")+"</div>";(document.body||document.documentElement).appendChild(d);}function sequencia(nomes,aoFim){var restantes=nomes.length;if(!restantes){aoFim();return;}nomes.forEach(function(nome){var sc=document.createElement("script");sc.async=false;sc.src=nome;sc.onload=function(){if(--restantes===0)aoFim();};sc.onerror=function(){faltou(nome);};document.body.appendChild(sc);});}var donaEstado="pendente",donaFila=[];window.__carregarDona194=function(cb){if(donaEstado==="pronto"){if(cb)cb();return;}if(cb)donaFila.push(cb);if(donaEstado==="carregando")return;donaEstado="carregando";sequencia(listaDona,function(){donaEstado="pronto";window.__dona194.carregado=true;donaFila.splice(0).forEach(function(f){try{f();}catch(e){}});});};sequencia(lista,function(){fim();if(precisa){window.__carregarDona194();}});})();</script>
 </body>
+
 
 
 
